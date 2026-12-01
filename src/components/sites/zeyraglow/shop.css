@@ -1,0 +1,347 @@
+.zg-shop-page {
+  width: 100%;
+  background: var(--zg-white);
+  color: var(--zg-black);
+  overflow-x: clip;
+}
+
+.zg-shop-top-wrap {
+  margin-block-start: clamp(60px, 4.5732vw + 13.1707px, 90px);
+}
+
+.zg-shop-section-header {
+  display: flex;
+  flex-direction: column;
+  padding-block-start: var(--zg-pad-wide-and-desktop);
+  padding-block-end: 0;
+  padding-inline-start: var(--zg-pad-wide-and-desktop);
+  padding-inline-end: var(--zg-pad-wide-and-desktop);
+  gap: var(--zg-pad-wide-and-desktop);
+}
+
+.zg-shop-kicker {
+  color: var(--zg-grey);
+  margin: 0;
+}
+
+.zg-shop-kicker--right {
+  align-self: flex-end;
+}
+
+.zg-shop-grid-wrap--top {
+  margin-block-end: clamp(8.75rem, calc(2.116rem + 10.366vw), 13rem);
+}
+
+.zg-shop-grid-wrap--bottom {
+  margin-block-end: clamp(8.75rem, calc(2.116rem + 10.366vw), 13rem);
+}
+
+.zg-shop-grid-inner {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.zg-shop-grid-inner--end {
+  justify-content: flex-end;
+}
+
+.zg-shop-loop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  column-gap: clamp(1rem, calc(0.609rem + 0.61vw), 1.25rem);
+  row-gap: 1.5rem;
+  align-items: start;
+}
+
+.zg-shop-card {
+  display: flex;
+  flex-direction: column;
+  min-width: clamp(284px, 28.5061vw - 7.9024px, 471px);
+  text-decoration: none;
+  color: inherit;
+}
+
+.zg-shop-card-media {
+  position: relative;
+  width: clamp(284px, 28.5061vw - 7.9024px, 471px);
+  height: clamp(345px, 34.7561vw - 10.9024px, 573px);
+  overflow: hidden;
+  background-color: var(--zg-grey-bg);
+}
+
+.zg-shop-card-img-primary,
+.zg-shop-card-img-hover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zg-shop-card-img-hover {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.zg-shop-card:hover .zg-shop-card-img-hover,
+.zg-shop-card:focus-visible .zg-shop-card-img-hover {
+  opacity: 1;
+}
+
+.zg-shop-card-meta {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  max-width: clamp(284px, 28.5061vw - 7.9024px, 471px);
+  margin-block-start: 1rem;
+  gap: clamp(0.5rem, 1.2121vw - 0.2727rem, 1rem);
+}
+
+.zg-shop-card-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0;
+  flex: 1 1 auto;
+}
+
+.zg-shop-card-title {
+  color: var(--zg-black);
+  margin: 0;
+}
+
+.zg-shop-card-desc {
+  max-width: clamp(245px, 24.5vw - 7px, 405px);
+  color: var(--zg-grey);
+  margin: 0;
+}
+
+.zg-shop-card-price {
+  width: auto;
+  flex: 0 0 auto;
+  align-self: flex-start;
+  color: var(--zg-black);
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* Moroccan Nila feature band */
+.zg-shop-story-band {
+  width: 100%;
+  background-color: var(--zg-grey-bg);
+}
+
+.zg-shop-story-inner {
+  display: flex;
+  flex-direction: row;
+  gap: clamp(1rem, calc(0.609rem + 0.61vw), 1.25rem);
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.zg-shop-story-left {
+  display: flex;
+  flex-direction: column;
+  width: clamp(11.5rem, calc(-0.5rem + 18.75vw), 19.1875rem);
+  margin-block-start: clamp(9.3125rem, calc(-2.395rem + 18.293vw), 16.8125rem);
+  margin-block-end: clamp(9.3125rem, calc(-2.395rem + 18.293vw), 16.8125rem);
+  gap: clamp(0.75rem, calc(-1.203rem + 3.049vw), 2rem);
+  justify-content: flex-start;
+}
+
+.zg-shop-story-right {
+  display: flex;
+  flex-direction: column;
+  width: clamp(24rem, calc(-0.488rem + 38.262vw), 39.6875rem);
+  margin-block-start: clamp(9.3125rem, calc(-2.395rem + 18.293vw), 16.8125rem);
+  margin-block-end: clamp(9.3125rem, calc(-2.395rem + 18.293vw), 16.8125rem);
+  gap: clamp(0.75rem, calc(-1.203rem + 3.049vw), 2rem);
+  justify-content: flex-start;
+}
+
+.zg-shop-story-img-desktop {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.zg-shop-story-img-mobile {
+  display: none;
+  width: 100%;
+  height: auto;
+}
+
+.zg-shop-story-heading {
+  color: var(--zg-black);
+  margin: 0;
+}
+
+.zg-shop-story-text {
+  color: var(--zg-black);
+  margin: 0;
+}
+
+.zg-shop-bottom-wrap {
+  margin-block-start: clamp(8.75rem, calc(2.116rem + 10.366vw), 13rem);
+}
+
+/* Floating Shop scroll logo */
+.zg-scroll-logo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 99;
+  display: block;
+  line-height: 0;
+  text-decoration: none;
+  transform-origin: top left;
+  will-change: transform;
+  pointer-events: auto;
+  border: 0;
+  outline: 0;
+}
+
+.zg-scroll-logo img {
+  display: block;
+  width: 106px;
+  height: auto;
+  filter: none;
+  transition: filter 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.zg-scroll-logo.logo--white img {
+  filter: brightness(0) invert(1);
+}
+
+.zg-scroll-logo.logo--grey img {
+  filter: brightness(0) invert(58%);
+}
+
+@media (max-width: 1019px) {
+  .zg-shop-top-wrap {
+    margin-block-start: clamp(68px, -1.5873vw + 80.1905px, 74px);
+  }
+
+  .zg-shop-section-header {
+    padding-block-end: 0;
+    gap: var(--zg-pad-tablet-to-mob);
+  }
+
+  .zg-shop-grid-wrap--top,
+  .zg-shop-grid-wrap--bottom {
+    margin-block-end: clamp(8.75rem, calc(6.944rem + 7.407vw), 10.5rem);
+  }
+
+  .zg-shop-loop-grid {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
+  }
+
+  .zg-shop-card {
+    min-width: clamp(165px, 46.8254vw - 17.619px, 342px);
+  }
+
+  .zg-shop-card-media {
+    width: clamp(165px, 46.8254vw - 17.619px, 342px);
+    height: clamp(200px, 56.8783vw - 21.8254px, 415px);
+  }
+
+  .zg-shop-card-meta {
+    max-width: clamp(165px, 46.8254vw - 17.619px, 342px);
+    gap: clamp(0.5rem, 1.2739vw + 0.1895rem, 1rem);
+  }
+
+  .zg-shop-card-desc {
+    max-width: clamp(140px, 40.5vw - 15px, 290px);
+  }
+
+  .zg-shop-story-inner {
+    flex-direction: column;
+    gap: 1.25rem;
+    align-items: center;
+  }
+
+  .zg-shop-story-left {
+    width: clamp(14.125rem, calc(6.646rem + 30.688vw), 21.375rem);
+    margin-block-start: clamp(11.1875rem, calc(9.962rem + 5.026vw), 12.375rem);
+    margin-block-end: 0;
+    gap: 1.25rem;
+  }
+
+  .zg-shop-story-right {
+    width: clamp(14.125rem, calc(6.646rem + 30.688vw), 21.375rem);
+    margin-block-start: 0;
+    margin-block-end: clamp(11.1875rem, calc(9.962rem + 5.026vw), 12.375rem);
+    flex-direction: column-reverse;
+    gap: 1.25rem;
+  }
+
+  .zg-shop-story-img-desktop {
+    display: none;
+  }
+
+  .zg-shop-story-img-mobile {
+    display: block;
+  }
+
+  .zg-shop-story-heading {
+    text-align: end;
+  }
+
+  .zg-shop-bottom-wrap {
+    margin-block-start: clamp(68px, -1.5873vw + 80.1905px, 74px);
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1019px) {
+  .zg-scroll-logo img {
+    width: 92px;
+  }
+}
+
+@media (max-width: 767px) {
+  .zg-shop-card-media {
+    width: 100%;
+  }
+
+  .zg-shop-card-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 100%;
+  }
+
+  .zg-shop-card-copy {
+    flex: 1 0 auto;
+  }
+
+  .zg-shop-card-price {
+    width: 100%;
+  }
+
+  .zg-shop-kicker--right {
+    align-self: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .zg-scroll-logo img {
+    width: 62px;
+  }
+}
+
+@media (max-width: 556px) {
+  .zg-shop-story-text br {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zg-scroll-logo,
+  .zg-scroll-logo img {
+    transition: none;
+  }
+}

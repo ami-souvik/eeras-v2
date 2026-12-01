@@ -1,0 +1,11 @@
+
+
+							<div class="cart-body cart-body--empty">
+					<div class="cart-empty">
+						<div class="cart-empty__title">Your cart is currently empty</div>
+						<a class="cart-empty__cta" href="https://zeyraglow.com/shop/">
+						<span class="cart-empty__cta-text">Shop our products</span>
+						</a>
+					</div>
+				</div>
+				

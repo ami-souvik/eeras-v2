@@ -1,0 +1,127 @@
+.zg-legal-page {
+  width: 100%;
+  background: var(--zg-white);
+  color: var(--zg-black);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.zg-legal-main {
+  flex: 1 0 auto;
+  width: 100%;
+  padding-block-start: clamp(60px, 4.2683vw + 16.2927px, 88px);
+  margin-block-end: clamp(140px, 10.3659vw + 33.8537px, 208px);
+}
+
+.zg-legal-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.zg-legal-tabs {
+  width: 134px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 1.8293vw + 1.2683px, 32px);
+  flex: 0 0 auto;
+  align-self: flex-start;
+}
+
+.zg-legal-tab {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  width: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  color: var(--zg-grey);
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.zg-legal-tab:hover,
+.zg-legal-tab:focus-visible,
+.zg-legal-tab.is-selected {
+  color: var(--zg-black);
+  outline: none;
+}
+
+.zg-legal-content {
+  width: auto;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(40px, 3.6585vw + 2.5366px, 64px);
+}
+
+.zg-legal-row {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  gap: clamp(16px, 0.6098vw + 9.7561px, 20px);
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+
+.zg-legal-row-heading {
+  color: var(--zg-grey);
+  margin: 0;
+  text-align: right;
+  flex: 0 0 auto;
+}
+
+.zg-legal-row-copy {
+  width: clamp(184px, 43.75vw - 263px, 471px);
+  margin-inline-end: clamp(0px, 256.0976px - 15.2439vw, 100px);
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+
+.zg-legal-row-copy p {
+  margin: 0;
+  color: var(--zg-black);
+}
+
+.zg-legal-email-link {
+  color: var(--zg-black);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.zg-legal-email-link:hover {
+  color: var(--zg-blue);
+}
+
+@media (max-width: 767px) {
+  .zg-legal-container {
+    gap: 20px;
+  }
+
+  .zg-legal-tabs {
+    width: 100px;
+  }
+
+  .zg-legal-row {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+  }
+
+  .zg-legal-row-heading {
+    text-align: left;
+  }
+
+  .zg-legal-row-copy {
+    width: 100%;
+    margin-inline-end: 0;
+  }
+}
