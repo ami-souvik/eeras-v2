@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { OrdersIcon } from "@/components/admin/AdminIcons";
 import {
   AdminOrder,
@@ -15,6 +15,19 @@ export default function AdminOrdersPage() {
   const [query, setQuery] = useState("");
   const [selectedOrder, setSelectedOrder] = useState<AdminOrder | null>(null);
 
+  useEffect(() => {
+    fetch("/api/admin/orders")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.source === "supabase" && Array.isArray(data.orders)) {
+          setOrders(data.orders);
+        }
+      })
+      .catch(() => {
+        // Keep initial seed state
+      });
+  }, []);
+
   const visibleOrders = orders.filter((order) => {
     const matchesTab = tab === "All" || order.fulfillmentStatus === tab;
     const q = query.trim().toLowerCase();
@@ -26,7 +39,7 @@ export default function AdminOrdersPage() {
     return matchesTab && matchesQuery;
   });
 
-  function markFulfilled(orderId: string) {
+  async function markFulfilled(orderId: string) {
     setOrders((prev) =>
       prev.map((o) =>
         o.id === orderId ? { ...o, fulfillmentStatus: "Fulfilled" } : o
@@ -37,6 +50,15 @@ export default function AdminOrdersPage() {
         ? { ...prev, fulfillmentStatus: "Fulfilled" }
         : prev
     );
+    try {
+      await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fulfillmentStatus: "Fulfilled" }),
+      });
+    } catch {
+      // Ignore network errors in local fallback mode
+    }
   }
 
   return (

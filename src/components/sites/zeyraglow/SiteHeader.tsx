@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSession } from "@/lib/auth-client";
 import { useCart } from "./CartProvider";
 
 interface SiteHeaderProps {
@@ -9,6 +10,7 @@ interface SiteHeaderProps {
 
 export function SiteHeader({ mode = "sticky" }: SiteHeaderProps) {
   const { itemCount, isOpen, openCart } = useCart();
+  const { data: session } = useSession();
 
   return (
     <header
@@ -32,16 +34,24 @@ export function SiteHeader({ mode = "sticky" }: SiteHeaderProps) {
           </ul>
         </nav>
 
-        <button
-          type="button"
-          className="zg-cart-link"
-          data-zeyra-cart-trigger="true"
-          aria-controls="zeyra-cart-drawer"
-          aria-expanded={isOpen}
-          onClick={openCart}
-        >
-          Cart ({itemCount})
-        </button>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: "18px" }}>
+          <Link
+            href={session?.user ? "/account" : "/login"}
+            className="zg-site-header__link"
+          >
+            {session?.user ? "Account" : "Sign in"}
+          </Link>
+          <button
+            type="button"
+            className="zg-cart-link"
+            data-zeyra-cart-trigger="true"
+            aria-controls="zeyra-cart-drawer"
+            aria-expanded={isOpen}
+            onClick={openCart}
+          >
+            Cart ({itemCount})
+          </button>
+        </div>
       </div>
     </header>
   );

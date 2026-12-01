@@ -21,22 +21,41 @@ export default function AdminProductsPage() {
   const [viewMenuOpen, setViewMenuOpen] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          setProducts(parsed);
+    let active = true;
+    async function loadProducts() {
+      try {
+        const res = await fetch("/api/admin/products");
+        const data = await res.json();
+        if (active && data?.source === "supabase" && Array.isArray(data.products)) {
+          setProducts(data.products);
+          setHydrated(true);
+          return;
         }
+      } catch {
+        // Fallback to localStorage
       }
-    } catch {
-      // Ignore storage errors
-    } finally {
-      setHydrated(true);
+
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (active && raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            setProducts(parsed);
+          }
+        }
+      } catch {
+        // Ignore storage errors
+      } finally {
+        if (active) setHydrated(true);
+      }
     }
+    loadProducts();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  function persist(next: AdminProductRow[]) {
+  function persistLocal(next: AdminProductRow[]) {
     setProducts(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -45,24 +64,66 @@ export default function AdminProductsPage() {
     }
   }
 
-  function loadCatalog() {
-    persist(INITIAL_ADMIN_PRODUCTS);
+  async function loadCatalog() {
     setViewMenuOpen(false);
+    try {
+      const res = await fetch("/api/admin/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "seed" }),
+      });
+      const data = await res.json();
+      if (data?.source === "supabase" && Array.isArray(data.products)) {
+        setProducts(data.products);
+        return;
+      }
+    } catch {
+      // Fallback
+    }
+    persistLocal(INITIAL_ADMIN_PRODUCTS);
   }
 
-  function resetToBlank() {
-    persist([]);
+  async function resetToBlank() {
     setViewMenuOpen(false);
+    try {
+      const res = await fetch("/api/admin/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "clear" }),
+      });
+      const data = await res.json();
+      if (data?.source === "supabase" && Array.isArray(data.products)) {
+        setProducts(data.products);
+        return;
+      }
+    } catch {
+      // Fallback
+    }
+    persistLocal([]);
   }
 
-  function toggleStatus(slug: string) {
-    persist(
+  async function toggleStatus(slug: string) {
+    const target = products.find((p) => p.slug === slug);
+    const nextStatus = target?.status === "Active" ? "Draft" : "Active";
+    persistLocal(
       products.map((p) =>
-        p.slug === slug
-          ? { ...p, status: p.status === "Active" ? "Draft" : "Active" }
-          : p
+        p.slug === slug ? { ...p, status: nextStatus } : p
       )
     );
+    if (target) {
+      try {
+        await fetch(
+          `/api/admin/products/${encodeURIComponent(target.sku || target.slug)}`,
+          {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: nextStatus }),
+          }
+        );
+      } catch {
+        // Ignore network errors in local mode
+      }
+    }
   }
 
   const filtered = products.filter((p) => {

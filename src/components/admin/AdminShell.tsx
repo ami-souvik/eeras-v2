@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
+import { signOut } from "@/lib/auth-client";
 import {
   AnalyticsIcon,
   BellIcon,
@@ -73,7 +74,17 @@ const COMMAND_LINKS = [
   { label: "View Live Storefront (/)", href: "/", section: "Storefront" },
 ];
 
-export function AdminShell({ children }: { children: React.ReactNode }) {
+interface AdminShellProps {
+  children: React.ReactNode;
+  authEnabled?: boolean;
+  initialUser?: { name?: string; email?: string; role?: string } | null;
+}
+
+export function AdminShell({
+  children,
+  authEnabled = false,
+  initialUser = null,
+}: AdminShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
@@ -84,7 +95,16 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const [sidekickPrompt, setSidekickPrompt] = useState("");
   const [sidekickReply, setSidekickReply] = useState<string | null>(null);
 
+  const isLogin = pathname === "/admin/login";
   const isHome = pathname === "/admin";
+  const needsAuthRedirect =
+    !isLogin && authEnabled && (!initialUser || initialUser.role !== "admin");
+
+  useEffect(() => {
+    if (needsAuthRedirect) {
+      router.replace("/admin/login");
+    }
+  }, [needsAuthRedirect, router]);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -129,6 +149,18 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         `Store summary for Zeyra Glow: 4 active Moroccan Nila products, AED 12,658 gross sales over the last 30 days, and primary market UAE (AED).`
       );
     }
+  }
+
+  if (isLogin) {
+    return <>{children}</>;
+  }
+
+  if (needsAuthRedirect) {
+    return (
+      <div className="zg-admin-frame" style={{ alignItems: "center", justifyContent: "center", color: "#fff" }}>
+        Redirecting to Admin Login...
+      </div>
+    );
   }
 
   return (
@@ -279,10 +311,48 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               </div>
 
               <div className="zg-admin-trial-box">
-                <p className="zg-admin-trial-text">UAE Storefront Active</p>
-                <Link href="/" className="zg-admin-trial-btn">
-                  Open Storefront
-                </Link>
+                <p className="zg-admin-trial-text">
+                  {initialUser?.email || "UAE Storefront Active"}
+                </p>
+                <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                  <Link href="/" className="zg-admin-trial-btn">
+                    Open Storefront
+                  </Link>
+                  {initialUser ? (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await signOut();
+                        router.push("/admin/login");
+                        router.refresh();
+                      }}
+                      style={{
+                        appearance: "none",
+                        background: "transparent",
+                        border: "1px solid rgba(255,255,255,0.2)",
+                        borderRadius: "9999px",
+                        color: "#e3e3e3",
+                        fontSize: "12px",
+                        padding: "5px 10px",
+                        cursor: "pointer",
+                      }}
+                    >
+                      Sign out
+                    </button>
+                  ) : (
+                    <Link
+                      href="/admin/login"
+                      style={{
+                        textAlign: "center",
+                        color: "#c5c5c5",
+                        fontSize: "11.5px",
+                        textDecoration: "none",
+                      }}
+                    >
+                      Admin login
+                    </Link>
+                  )}
+                </div>
               </div>
             </>
           ) : null}

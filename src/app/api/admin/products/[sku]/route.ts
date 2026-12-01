@@ -1,0 +1,119 @@
+import { NextRequest, NextResponse } from "next/server";
+import { eq, or } from "drizzle-orm";
+import { getDb } from "@/db";
+import { products } from "@/db/schema";
+import { mapDbProductToAdminRow } from "@/db/mappers";
+import type { AdminProductRow } from "@/data/admin/storeData";
+
+export async function GET(
+  _req: NextRequest,
+  context: { params: Promise<{ sku: string }> }
+) {
+  const { sku } = await context.params;
+  const db = getDb();
+  if (!db) {
+    return NextResponse.json({ source: "local", product: null });
+  }
+
+  try {
+    const [row] = await db
+      .select()
+      .from(products)
+      .where(or(eq(products.sku, sku), eq(products.slug, sku)))
+      .limit(1);
+
+    if (!row) {
+      return NextResponse.json({ source: "supabase", product: null }, { status: 404 });
+    }
+
+    return NextResponse.json({
+      source: "supabase",
+      product: mapDbProductToAdminRow(row),
+    });
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Failed to load product" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(
+  req: NextRequest,
+  context: { params: Promise<{ sku: string }> }
+) {
+  const { sku } = await context.params;
+  const db = getDb();
+  const body = (await req.json()) as Partial<AdminProductRow>;
+
+  if (!db) {
+    return NextResponse.json({ source: "local", saved: false });
+  }
+
+  try {
+    const [updated] = await db
+      .update(products)
+      .set({
+        ...(body.name !== undefined ? { name: body.name } : {}),
+        ...(body.slug !== undefined ? { slug: body.slug } : {}),
+        ...(body.sku !== undefined ? { sku: body.sku } : {}),
+        ...(body.description !== undefined ? { description: body.description } : {}),
+        ...(body.category !== undefined ? { category: body.category } : {}),
+        ...(body.status !== undefined ? { status: body.status } : {}),
+        ...(body.priceAed !== undefined ? { priceAed: String(body.priceAed) } : {}),
+        ...(body.compareAtAed !== undefined ? { compareAtAed: body.compareAtAed || null } : {}),
+        ...(body.costAed !== undefined ? { costAed: body.costAed || null } : {}),
+        ...(body.inventory !== undefined ? { inventory: body.inventory } : {}),
+        ...(body.size !== undefined ? { size: body.size } : {}),
+        ...(body.image !== undefined ? { image: body.image } : {}),
+        ...(body.mediaUrls !== undefined ? { mediaUrls: body.mediaUrls } : {}),
+        ...(body.vendor !== undefined ? { vendor: body.vendor } : {}),
+        ...(body.productType !== undefined ? { productType: body.productType } : {}),
+        ...(body.collections !== undefined ? { collections: body.collections || null } : {}),
+        ...(body.tags !== undefined ? { tags: body.tags || null } : {}),
+        ...(body.themeTemplate !== undefined ? { themeTemplate: body.themeTemplate } : {}),
+        ...(body.weight !== undefined ? { weight: body.weight } : {}),
+        ...(body.weightUnit !== undefined ? { weightUnit: body.weightUnit } : {}),
+        updatedAt: new Date(),
+      })
+      .where(or(eq(products.sku, sku), eq(products.slug, sku)))
+      .returning();
+
+    if (!updated) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({
+      source: "supabase",
+      product: mapDbProductToAdminRow(updated),
+    });
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Failed to update product" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(
+  _req: NextRequest,
+  context: { params: Promise<{ sku: string }> }
+) {
+  const { sku } = await context.params;
+  const db = getDb();
+  if (!db) {
+    return NextResponse.json({ source: "local", deleted: false });
+  }
+
+  try {
+    await db
+      .delete(products)
+      .where(or(eq(products.sku, sku), eq(products.slug, sku)));
+    return NextResponse.json({ source: "supabase", deleted: true });
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Failed to delete product" },
+      { status: 500 }
+    );
+  }
+}

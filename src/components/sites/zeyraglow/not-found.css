@@ -1,0 +1,239 @@
+.zg-404-wrapper {
+  width: 100%;
+  min-height: 100vh;
+  background: #f7f7f7;
+  color: #ffffff;
+  font-family: "TikTok Sans", Arial, Helvetica, sans-serif;
+}
+
+.zg-404-page {
+  --zg-404-display-size: 30px;
+  --zg-404-body-size: 14px;
+  --zg-404-link-size: 13px;
+  --zg-404-code-size: 112px;
+  --zg-404-star-size: 52px;
+  --zg-404-product-size: 64px;
+  --zg-404-line-gap: 20px;
+
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background-image: linear-gradient(
+    180deg,
+    #000000 0%,
+    #243dbe 35%,
+    #668aff 70%,
+    #bfc9ff 100%
+  );
+  display: grid;
+  place-items: center;
+  padding: 42px;
+}
+
+.zg-404-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.zg-404-star-deco {
+  position: absolute;
+  opacity: 0.35;
+  pointer-events: none;
+  animation: zg404Float 7s ease-in-out infinite;
+}
+
+.zg-404-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 540px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--zg-404-line-gap);
+}
+
+.zg-404-top-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+.zg-404-code {
+  margin: 0;
+  font-family: "TikTok Sans", Arial, Helvetica, sans-serif;
+  font-size: var(--zg-404-code-size);
+  font-weight: 500;
+  line-height: 1;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.12em;
+  min-height: var(--zg-404-code-size);
+  animation: zg404SlotLift 0.85s cubic-bezier(0.33, 1, 0.38, 1) forwards;
+}
+
+.zg-404-code-star {
+  width: var(--zg-404-star-size);
+  height: var(--zg-404-star-size);
+  flex: 0 0 auto;
+}
+
+.zg-404-message {
+  margin: 0;
+  font-family: "TikTok Sans", Arial, Helvetica, sans-serif;
+  font-size: var(--zg-404-body-size);
+  font-weight: 400;
+  line-height: 1.32;
+  color: #ffffff;
+  text-align: left;
+}
+
+.zg-404-divider {
+  width: 100%;
+  border: 0;
+  border-top: 1px dashed rgba(255, 255, 255, 0.45);
+  margin: 0;
+}
+
+.zg-404-products {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.zg-404-product {
+  display: block;
+  width: var(--zg-404-product-size);
+  height: var(--zg-404-product-size);
+  background: rgba(255, 255, 255, 0.9);
+  transition: transform 0.25s ease;
+  animation: zg404ProductDrop 0.55s cubic-bezier(0.33, 1, 0.38, 1) backwards;
+}
+
+.zg-404-product:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.zg-404-product:nth-child(3) {
+  animation-delay: 0.16s;
+}
+.zg-404-product:nth-child(4) {
+  animation-delay: 0.24s;
+}
+
+.zg-404-product:hover {
+  transform: translateY(-3px);
+}
+
+.zg-404-product img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zg-404-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: "TikTok Sans", Arial, Helvetica, sans-serif;
+  font-size: var(--zg-404-link-size);
+  font-weight: 400;
+  line-height: 1;
+  color: #ffffff;
+  text-decoration: none;
+  margin-top: 4px;
+  transition: opacity 0.2s ease;
+}
+
+.zg-404-cta:hover {
+  opacity: 0.78;
+}
+
+.zg-404-cta-star {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+.zg-404-dock-logo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 99;
+  display: block;
+  line-height: 0;
+  text-decoration: none;
+  transform-origin: top left;
+  will-change: transform;
+}
+
+.zg-404-dock-logo img {
+  display: block;
+  width: 106px;
+  height: auto;
+}
+
+@media (max-width: 1019px) {
+  .zg-404-page {
+    --zg-404-display-size: 28px;
+    --zg-404-code-size: clamp(72px, 28vw, 116px);
+    --zg-404-star-size: clamp(34px, 12vw, 58px);
+    --zg-404-product-size: 58px;
+    --zg-404-line-gap: 18px;
+    padding: 28px 18px;
+  }
+
+  .zg-404-top-row {
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .zg-404-message {
+    text-align: center;
+  }
+
+  .zg-404-dock-logo img {
+    width: 62px;
+  }
+}
+
+@keyframes zg404SlotLift {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes zg404ProductDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes zg404Float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}

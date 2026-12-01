@@ -23,8 +23,31 @@ export default function CheckoutRoute() {
       : STANDARD_SHIPPING_FEE;
   const total = subtotal + shipping;
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    try {
+      const itemsSummary = items
+        .map((item) =>
+          item.quantity > 1 ? `${item.name} × ${item.quantity}` : item.name
+        )
+        .join(", ");
+      const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
+
+      await fetch("/api/admin/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          email: email.trim(),
+          emirate,
+          itemsSummary,
+          itemCount,
+          totalAed: total,
+        }),
+      });
+    } catch {
+      // Fallback gracefully when DB is not configured
+    }
     clearCart();
     setSubmitted(true);
   }

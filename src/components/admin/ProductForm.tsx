@@ -99,73 +99,98 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
       return;
     }
 
-    let list: AdminProductRow[] = [];
-    try {
-      const raw = window.localStorage.getItem(ADMIN_PRODUCTS_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          list = parsed;
+    let cancelled = false;
+    async function loadProduct() {
+      let match: AdminProductRow | undefined;
+
+      try {
+        const res = await fetch(
+          `/api/admin/products/${encodeURIComponent(skuParam || "")}`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.source === "supabase" && data.product) {
+            match = data.product;
+          }
         }
+      } catch {
+        // Fallback to localStorage
       }
-    } catch {
-      // Ignore storage error
-    }
 
-    const match =
-      list.find(
-        (p) =>
-          (p.sku || "").toLowerCase() === target ||
-          p.slug.toLowerCase() === target
-      ) ||
-      INITIAL_ADMIN_PRODUCTS.find(
-        (p) =>
-          p.sku.toLowerCase() === target || p.slug.toLowerCase() === target
-      );
+      if (!match) {
+        let list: AdminProductRow[] = [];
+        try {
+          const raw = window.localStorage.getItem(ADMIN_PRODUCTS_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) list = parsed;
+          }
+        } catch {
+          // Ignore storage error
+        }
 
-    if (!match) {
-      setNotFound(true);
+        match =
+          list.find(
+            (p) =>
+              (p.sku || "").toLowerCase() === target ||
+              p.slug.toLowerCase() === target
+          ) ||
+          INITIAL_ADMIN_PRODUCTS.find(
+            (p) =>
+              p.sku.toLowerCase() === target || p.slug.toLowerCase() === target
+          );
+      }
+
+      if (cancelled) return;
+      if (!match) {
+        setNotFound(true);
+        setLoaded(true);
+        return;
+      }
+
+      setOriginalKey(match.sku || match.slug);
+      setTitle(match.name);
+      setDescription(match.description || "");
+      setMediaUrls(match.mediaUrls?.length ? match.mediaUrls : [match.image]);
+      setCategory(match.category || "");
+      setPrice(String(match.priceAed ?? 0));
+      if (match.compareAtAed) {
+        setShowCompareAt(true);
+        setCompareAtPrice(match.compareAtAed);
+      }
+      if (match.costAed) {
+        setShowCost(true);
+        setCostPerItem(match.costAed);
+      }
+      setQuantity(String(match.inventory ?? 0));
+      setSku(match.sku || match.slug.toUpperCase());
+      setShowSku(true);
+      setStatus(match.status);
+      setVendor(match.vendor || "Zeyra Glow");
+      setProductType(match.productType || "None");
+      if (match.collections) {
+        setAddingCollection(true);
+        setCollectionInput(match.collections);
+      }
+      if (match.tags) {
+        setAddingTag(true);
+        setTagsInput(match.tags);
+      }
+      setThemeTemplate(match.themeTemplate || "Default product");
+      setWeight(match.weight || "0.0");
+      setWeightUnit(match.weightUnit || "kg");
+      if (match.size) {
+        setShowVariants(true);
+        setVariantOptionValues(match.size);
+      }
+      setSeoHandle(match.slug);
       setLoaded(true);
-      return;
     }
 
-    setOriginalKey(match.sku || match.slug);
-    setTitle(match.name);
-    setDescription(match.description || "");
-    setMediaUrls(match.mediaUrls?.length ? match.mediaUrls : [match.image]);
-    setCategory(match.category || "");
-    setPrice(String(match.priceAed ?? 0));
-    if (match.compareAtAed) {
-      setShowCompareAt(true);
-      setCompareAtPrice(match.compareAtAed);
-    }
-    if (match.costAed) {
-      setShowCost(true);
-      setCostPerItem(match.costAed);
-    }
-    setQuantity(String(match.inventory ?? 0));
-    setSku(match.sku || match.slug.toUpperCase());
-    setShowSku(true);
-    setStatus(match.status);
-    setVendor(match.vendor || "Zeyra Glow");
-    setProductType(match.productType || "None");
-    if (match.collections) {
-      setAddingCollection(true);
-      setCollectionInput(match.collections);
-    }
-    if (match.tags) {
-      setAddingTag(true);
-      setTagsInput(match.tags);
-    }
-    setThemeTemplate(match.themeTemplate || "Default product");
-    setWeight(match.weight || "0.0");
-    setWeightUnit(match.weightUnit || "kg");
-    if (match.size) {
-      setShowVariants(true);
-      setVariantOptionValues(match.size);
-    }
-    setSeoHandle(match.slug);
-    setLoaded(true);
+    loadProduct();
+    return () => {
+      cancelled = true;
+    };
   }, [mode, skuParam]);
 
   const numericPrice = parseFloat(price) || 0;
@@ -210,7 +235,7 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
     return [];
   }
 
-  function handleSave(e: FormEvent) {
+  async function handleSave(e: FormEvent) {
     e.preventDefault();
     const cleanTitle = title.trim() || "Untitled product";
     const generatedSlug =
@@ -252,6 +277,27 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
       weightUnit,
     };
 
+    try {
+      if (mode === "edit" && originalKey) {
+        await fetch(
+          `/api/admin/products/${encodeURIComponent(originalKey)}`,
+          {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(updatedRow),
+          }
+        );
+      } else {
+        await fetch("/api/admin/products", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updatedRow),
+        });
+      }
+    } catch {
+      // Fallback cleanly to localStorage
+    }
+
     const existing = readStoredList();
     let next: AdminProductRow[];
 
@@ -283,7 +329,18 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
     router.push("/admin/products");
   }
 
-  function handleDelete() {
+  async function handleDelete() {
+    try {
+      if (originalKey) {
+        await fetch(
+          `/api/admin/products/${encodeURIComponent(originalKey)}`,
+          { method: "DELETE" }
+        );
+      }
+    } catch {
+      // Fallback cleanly
+    }
+
     const existing = readStoredList();
     const target = originalKey.toLowerCase();
     const next = existing.filter(
