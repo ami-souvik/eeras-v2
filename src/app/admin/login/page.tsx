@@ -1,13 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { signIn } from "@/lib/auth-client";
 import { ShopifyBagIcon } from "@/components/admin/AdminIcons";
 
 export default function AdminLoginPage() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -28,13 +26,27 @@ export default function AdminLoginPage() {
         setLoading(false);
         return;
       }
-      router.push("/admin");
-      router.refresh();
+
+      const meRes = await fetch("/api/admin/me", { cache: "no-store" });
+      const me = await meRes.json();
+      if (!me?.authenticated) {
+        setError("Session cookie was not stored. Check BETTER_AUTH_URL in .env.local.");
+        setLoading(false);
+        return;
+      }
+      if (me.role !== "admin") {
+        setError(
+          `Signed in as ${me.email}, but this account has role "${me.role}" instead of "admin".`
+        );
+        setLoading(false);
+        return;
+      }
+
+      window.location.assign("/admin");
     } catch {
       setError(
-        "Authentication service unavailable. Add DATABASE_URL to .env and run npm run db:push && npm run db:seed."
+        "Authentication service unavailable. Add DATABASE_URL to .env.local and run npm run db:migrate && npm run db:seed."
       );
-    } finally {
       setLoading(false);
     }
   }

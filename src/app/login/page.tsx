@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useState } from "react";
 import { signIn, signUp } from "@/lib/auth-client";
 import { SiteHeader } from "@/components/sites/zeyraglow/SiteHeader";
@@ -9,7 +9,6 @@ import { InnerFooter } from "@/components/sites/zeyraglow/SiteFooter";
 import "@/components/sites/zeyraglow/checkout.css";
 
 function StorefrontLoginContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirect") || "/account";
 
@@ -48,8 +47,7 @@ function StorefrontLoginContent() {
           return;
         }
       }
-      router.push(redirectTo);
-      router.refresh();
+      window.location.assign(redirectTo);
     } catch {
       setError("Authentication service unavailable. Ensure DATABASE_URL is configured.");
     } finally {

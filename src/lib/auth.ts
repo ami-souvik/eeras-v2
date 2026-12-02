@@ -12,6 +12,25 @@ function createBetterAuth() {
   const db = getDb();
   if (!db) return null;
 
+  const defaultBaseUrl =
+    process.env.BETTER_AUTH_URL ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    "http://localhost:3000";
+
+  const trustedOrigins = Array.from(
+    new Set(
+      [
+        defaultBaseUrl,
+        "http://localhost:3000",
+        "http://localhost:3099",
+        "http://localhost:3100",
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:3099",
+        "http://127.0.0.1:3100",
+      ].filter(Boolean)
+    )
+  );
+
   return betterAuth({
     database: drizzleAdapter(db, {
       provider: "pg",
@@ -21,10 +40,8 @@ function createBetterAuth() {
       process.env.BETTER_AUTH_SECRET ||
       process.env.AUTH_SECRET ||
       "zeyra-glow-better-auth-dev-secret-change-me",
-    baseURL:
-      process.env.BETTER_AUTH_URL ||
-      process.env.NEXT_PUBLIC_APP_URL ||
-      "http://localhost:3099",
+    baseURL: defaultBaseUrl,
+    trustedOrigins,
     emailAndPassword: {
       enabled: true,
       autoSignIn: true,

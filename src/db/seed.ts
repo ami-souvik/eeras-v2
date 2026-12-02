@@ -1,3 +1,6 @@
+import { loadLocalEnv } from "./loadEnv";
+loadLocalEnv();
+
 import { eq } from "drizzle-orm";
 import { getDb } from "./index";
 import { customers, discounts, orders, products, user } from "./schema";
