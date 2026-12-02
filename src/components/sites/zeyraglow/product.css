@@ -3262,3 +3262,85 @@ body.single-product .woocommerce-product-gallery__wrapper {
 	background-size: 100% 1px !important;
 	background-position: top left !important;
 }
+
+/* ===============================
+   PRODUCT VARIANT PICKER
+================================ */
+
+.zeyra-product-page .variant-picker {
+	margin-top: 26px;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.zeyra-product-page .variant-group {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.zeyra-product-page .variant-group__header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 11px;
+	line-height: 1.2;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.zeyra-product-page .variant-group__name {
+	color: var(--muted, #6f6f6f);
+	font-weight: 400;
+}
+
+.zeyra-product-page .variant-group__selected {
+	color: #000;
+	font-weight: 500;
+}
+
+.zeyra-product-page .variant-group__options {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.zeyra-product-page .variant-option {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	min-height: 32px;
+	padding: 6px 12px;
+	border: 1px solid rgba(0, 0, 0, 0.16);
+	background: #fff;
+	color: #000;
+	font-size: 12px;
+	line-height: 1;
+	font-weight: 400;
+	cursor: pointer;
+	transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.zeyra-product-page .variant-option:hover {
+	border-color: rgba(0, 0, 0, 0.55);
+}
+
+.zeyra-product-page .variant-option.is-selected {
+	border-color: #000;
+	background: #000;
+	color: #fff;
+	font-weight: 500;
+}
+
+.zeyra-product-page .variant-option__swatch {
+	width: 12px;
+	height: 12px;
+	border-radius: 999px;
+	border: 1px solid rgba(0, 0, 0, 0.22);
+	flex-shrink: 0;
+}
+
+.zeyra-product-page .variant-option.is-selected .variant-option__swatch {
+	border-color: rgba(255, 255, 255, 0.7);
+}

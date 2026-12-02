@@ -1,7 +1,10 @@
-import type { DbOrder, DbProduct } from "./schema";
+import type { DbOrder, DbProduct, ProductVariantInput } from "./schema";
 import type { AdminOrder, AdminProductRow } from "@/data/admin/storeData";
 
-export function mapDbProductToAdminRow(row: DbProduct): AdminProductRow {
+export function mapDbProductToAdminRow(
+  row: DbProduct,
+  variants: ProductVariantInput[] = []
+): AdminProductRow {
   return {
     slug: row.slug,
     sku: row.sku,
@@ -23,6 +26,8 @@ export function mapDbProductToAdminRow(row: DbProduct): AdminProductRow {
     themeTemplate: row.themeTemplate,
     weight: row.weight ?? "0.0",
     weightUnit: row.weightUnit ?? "kg",
+    options: Array.isArray(row.options) ? row.options : [],
+    variants,
   };
 }
 

@@ -1,4 +1,5 @@
 import { PRODUCTS } from "@/data/zeyraglow/products";
+import type { ProductOption, ProductVariantInput } from "@/db/schema";
 
 export type OrderPaymentStatus = "Paid" | "Pending" | "Refunded";
 export type OrderFulfillmentStatus = "Fulfilled" | "Unfulfilled" | "In transit";
@@ -38,6 +39,8 @@ export interface AdminProductRow {
   weight?: string;
   weightUnit?: string;
   mediaUrls?: string[];
+  options?: ProductOption[];
+  variants?: ProductVariantInput[];
 }
 
 export interface AdminCustomer {

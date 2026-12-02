@@ -115,8 +115,10 @@ export function CartDrawer() {
         ) : (
           <>
             <div className="cart-body">
-              {items.map((item) => (
-                <div className="cart-item" key={item.slug}>
+              {items.map((item) => {
+                const itemKey = item.cartKey ?? item.slug;
+                return (
+                <div className="cart-item" key={itemKey}>
                   <Link
                     className="cart-item__image"
                     href={`/product/${item.slug}`}
@@ -139,8 +141,10 @@ export function CartDrawer() {
                           AED {item.price * item.quantity}
                         </div>
                       </div>
-                      {item.size ? (
-                        <div className="cart-item__size">{item.size}</div>
+                      {item.variantTitle || item.size ? (
+                        <div className="cart-item__size">
+                          {item.variantTitle || item.size}
+                        </div>
                       ) : null}
                     </div>
                     <div className="cart-item__actions">
@@ -150,7 +154,7 @@ export function CartDrawer() {
                           className="cart-qty__btn"
                           aria-label={`Decrease ${item.name} quantity`}
                           onClick={() =>
-                            updateQuantity(item.slug, item.quantity - 1)
+                            updateQuantity(itemKey, item.quantity - 1)
                           }
                         >
                           -
@@ -161,7 +165,7 @@ export function CartDrawer() {
                           className="cart-qty__btn"
                           aria-label={`Increase ${item.name} quantity`}
                           onClick={() =>
-                            updateQuantity(item.slug, item.quantity + 1)
+                            updateQuantity(itemKey, item.quantity + 1)
                           }
                         >
                           +
@@ -170,14 +174,15 @@ export function CartDrawer() {
                       <button
                         type="button"
                         className="cart-remove"
-                        onClick={() => removeItem(item.slug)}
+                        onClick={() => removeItem(itemKey)}
                       >
                         Remove
                       </button>
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
             <footer className="cart-footer">
               <div className="cart-total">

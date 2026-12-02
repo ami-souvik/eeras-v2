@@ -1,9 +1,10 @@
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
-import { desc } from "drizzle-orm";
+import { asc, desc } from "drizzle-orm";
 import { getDb } from "@/db";
 import { syncProductCollections } from "@/db/collection-sync";
-import { products } from "@/db/schema";
+import { syncProductVariants } from "@/db/variant-sync";
+import { products, productVariants } from "@/db/schema";
 import { mapDbProductToAdminRow } from "@/db/mappers";
 import {
   INITIAL_ADMIN_PRODUCTS,
@@ -18,9 +19,33 @@ export async function GET() {
 
   try {
     const rows = await db.select().from(products).orderBy(desc(products.id));
+    const variantRows = await db
+      .select()
+      .from(productVariants)
+      .orderBy(asc(productVariants.position));
+    const variantsByProductId = new Map<
+      number,
+      NonNullable<AdminProductRow["variants"]>
+    >();
+    for (const v of variantRows) {
+      const list = variantsByProductId.get(v.productId) ?? [];
+      list.push({
+        id: v.variantKey,
+        title: v.title,
+        optionValues: v.optionValues ?? {},
+        priceAed: Number(v.priceAed) || 0,
+        inventory: v.inventory ?? 0,
+        sku: v.sku ?? "",
+        image: v.image ?? undefined,
+      });
+      variantsByProductId.set(v.productId, list);
+    }
+
     return NextResponse.json({
       source: "supabase",
-      products: rows.map(mapDbProductToAdminRow),
+      products: rows.map((row) =>
+        mapDbProductToAdminRow(row, variantsByProductId.get(row.id) ?? [])
+      ),
     });
   } catch (error) {
     return NextResponse.json(
@@ -66,7 +91,7 @@ export async function POST(req: NextRequest) {
       const rows = await db.select().from(products).orderBy(desc(products.id));
       return NextResponse.json({
         source: "supabase",
-        products: rows.map(mapDbProductToAdminRow),
+        products: rows.map((row) => mapDbProductToAdminRow(row)),
       });
     }
 
@@ -99,6 +124,7 @@ export async function POST(req: NextRequest) {
         themeTemplate: item.themeTemplate || "Default product",
         weight: item.weight || "0.0",
         weightUnit: item.weightUnit || "kg",
+        options: Array.isArray(item.options) ? item.options : [],
       })
       .onConflictDoUpdate({
         target: products.sku,
@@ -122,6 +148,7 @@ export async function POST(req: NextRequest) {
           themeTemplate: item.themeTemplate || "Default product",
           weight: item.weight || "0.0",
           weightUnit: item.weightUnit || "kg",
+          options: Array.isArray(item.options) ? item.options : [],
           updatedAt: new Date(),
         },
       })
@@ -129,6 +156,9 @@ export async function POST(req: NextRequest) {
 
     if (Array.isArray(item.collectionSlugs)) {
       await syncProductCollections(db, inserted.id, item.collectionSlugs);
+    }
+    if (Array.isArray(item.variants)) {
+      await syncProductVariants(db, inserted.id, item.variants);
     }
 
     revalidatePath("/", "layout");

@@ -14,11 +14,21 @@ import { ProductData } from "@/data/zeyraglow/products";
 export interface CartItem {
   id: number;
   slug: string;
+  cartKey?: string;
+  variantId?: string;
+  variantTitle?: string;
   name: string;
   price: number;
   size?: string;
   image: string;
   quantity: number;
+}
+
+export interface AddToCartVariant {
+  variantId?: string;
+  variantTitle?: string;
+  price?: number;
+  image?: string;
 }
 
 interface CartContextValue {
@@ -28,9 +38,13 @@ interface CartContextValue {
   subtotal: number;
   openCart: () => void;
   closeCart: () => void;
-  addItem: (product: ProductData, quantity?: number) => void;
-  updateQuantity: (slug: string, quantity: number) => void;
-  removeItem: (slug: string) => void;
+  addItem: (
+    product: ProductData,
+    quantity?: number,
+    variant?: AddToCartVariant
+  ) => void;
+  updateQuantity: (itemKey: string, quantity: number) => void;
+  removeItem: (itemKey: string) => void;
   clearCart: () => void;
 }
 
@@ -106,44 +120,66 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
 
-  const addItem = useCallback((product: ProductData, quantity = 1) => {
-    setItems((prev) => {
-      const idx = prev.findIndex((i) => i.slug === product.slug);
-      if (idx >= 0) {
-        const next = [...prev];
-        next[idx] = {
-          ...next[idx],
-          quantity: next[idx].quantity + quantity,
-        };
-        return next;
-      }
-      return [
-        ...prev,
-        {
-          id: product.id,
-          slug: product.slug,
-          name: product.name,
-          price: product.price,
-          size: product.size,
-          image: product.primaryImage,
-          quantity,
-        },
-      ];
-    });
-    setIsOpen(true);
-  }, []);
+  const addItem = useCallback(
+    (
+      product: ProductData,
+      quantity = 1,
+      variant?: AddToCartVariant
+    ) => {
+      const cartKey = variant?.variantId
+        ? `${product.slug}::${variant.variantId}`
+        : product.slug;
+      const resolvedPrice =
+        typeof variant?.price === "number" ? variant.price : product.price;
+      const resolvedImage = variant?.image || product.primaryImage;
+      const resolvedSize = variant?.variantTitle || product.size;
 
-  const updateQuantity = useCallback((slug: string, quantity: number) => {
+      setItems((prev) => {
+        const idx = prev.findIndex(
+          (i) => (i.cartKey ?? i.slug) === cartKey
+        );
+        if (idx >= 0) {
+          const next = [...prev];
+          next[idx] = {
+            ...next[idx],
+            quantity: next[idx].quantity + quantity,
+          };
+          return next;
+        }
+        return [
+          ...prev,
+          {
+            id: product.id,
+            slug: product.slug,
+            cartKey,
+            variantId: variant?.variantId,
+            variantTitle: variant?.variantTitle,
+            name: product.name,
+            price: resolvedPrice,
+            size: resolvedSize,
+            image: resolvedImage,
+            quantity,
+          },
+        ];
+      });
+      setIsOpen(true);
+    },
+    []
+  );
+
+  const updateQuantity = useCallback((itemKey: string, quantity: number) => {
     setItems((prev) => {
       if (quantity <= 0) {
-        return prev.filter((i) => i.slug !== slug);
+        return prev.filter((i) => (i.cartKey ?? i.slug) !== itemKey);
       }
-      return prev.map((i) => (i.slug === slug ? { ...i, quantity } : i));
+      return prev.map((i) =>
+        (i.cartKey ?? i.slug) === itemKey ? { ...i, quantity } : i
+      );
     });
   }, []);
 
-  const removeItem = useCallback((slug: string) => {
-    setItems((prev) => prev.filter((i) => i.slug !== slug));
+  const removeItem = useCallback((itemKey: string) => {
+    setItems((prev) => prev.filter((i) => (i.cartKey ?? i.slug) !== itemKey));
   }, []);
 
   const clearCart = useCallback(() => setItems([]), []);

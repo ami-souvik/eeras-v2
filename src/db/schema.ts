@@ -15,6 +15,26 @@ export interface CollectionCondition {
   value: string;
 }
 
+export interface ProductOptionValue {
+  label: string;
+  colorHex?: string;
+}
+
+export interface ProductOption {
+  name: string;
+  values: ProductOptionValue[];
+}
+
+export interface ProductVariantInput {
+  id: string;
+  title: string;
+  optionValues: Record<string, string>;
+  priceAed: number;
+  inventory: number;
+  sku: string;
+  image?: string;
+}
+
 export const products = pgTable("products", {
   id: serial("id").primaryKey(),
   slug: text("slug").notNull().unique(),
@@ -39,6 +59,29 @@ export const products = pgTable("products", {
   themeTemplate: text("theme_template").notNull().default("Default product"),
   weight: text("weight").default("0.0"),
   weightUnit: text("weight_unit").default("kg"),
+  options: jsonb("options").$type<ProductOption[]>().notNull().default([]),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const productVariants = pgTable("product_variants", {
+  id: serial("id").primaryKey(),
+  productId: integer("product_id")
+    .notNull()
+    .references(() => products.id, { onDelete: "cascade" }),
+  variantKey: text("variant_key").notNull(),
+  title: text("title").notNull(),
+  optionValues: jsonb("option_values")
+    .$type<Record<string, string>>()
+    .notNull()
+    .default({}),
+  priceAed: numeric("price_aed", { precision: 10, scale: 2 })
+    .notNull()
+    .default("0"),
+  inventory: integer("inventory").notNull().default(0),
+  sku: text("sku").default(""),
+  image: text("image"),
+  position: integer("position").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });

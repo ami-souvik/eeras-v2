@@ -29,10 +29,9 @@ async function runMigrations() {
       .filter(Boolean);
 
     for (const stmt of statements) {
-      const safeStmt = stmt.replace(
-        /^CREATE TABLE "/i,
-        'CREATE TABLE IF NOT EXISTS "'
-      );
+      const safeStmt = stmt
+        .replace(/^CREATE TABLE "/i, 'CREATE TABLE IF NOT EXISTS "')
+        .replace(/ADD COLUMN "/gi, 'ADD COLUMN IF NOT EXISTS "');
       try {
         await db.execute(sql.raw(safeStmt));
       } catch (err: unknown) {
@@ -46,8 +45,8 @@ async function runMigrations() {
               ? (err as { cause?: { code?: string } }).cause?.code
               : undefined;
 
-        // Ignore duplicate table (42P07) or duplicate constraint/object (42710)
-        if (pgCode === "42P07" || pgCode === "42710") {
+        // Ignore duplicate table (42P07), duplicate constraint/object (42710), or duplicate column (42701)
+        if (pgCode === "42P07" || pgCode === "42710" || pgCode === "42701") {
           continue;
         }
         throw err;

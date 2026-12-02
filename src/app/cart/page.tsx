@@ -72,9 +72,11 @@ export default function CartRoute() {
           ) : (
             <div className="zg-commerce-grid">
               <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-                {items.map((item) => (
+                {items.map((item) => {
+                  const itemKey = item.cartKey ?? item.slug;
+                  return (
                   <div
-                    key={item.slug}
+                    key={itemKey}
                     className="zg-commerce-item"
                   >
                     <Link href={`/product/${item.slug}`}>
@@ -99,16 +101,16 @@ export default function CartRoute() {
                       >
                         {item.name}
                       </Link>
-                      {item.size ? (
+                      {item.variantTitle || item.size ? (
                         <span className="zg-body" style={{ color: "var(--zg-grey)" }}>
-                          {item.size}
+                          {item.variantTitle || item.size}
                         </span>
                       ) : null}
                       <div style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "6px" }}>
                         <button
                           type="button"
                           aria-label={`Decrease quantity of ${item.name}`}
-                          onClick={() => updateQuantity(item.slug, item.quantity - 1)}
+                          onClick={() => updateQuantity(itemKey, item.quantity - 1)}
                           style={{
                             width: "28px",
                             height: "28px",
@@ -125,7 +127,7 @@ export default function CartRoute() {
                         <button
                           type="button"
                           aria-label={`Increase quantity of ${item.name}`}
-                          onClick={() => updateQuantity(item.slug, item.quantity + 1)}
+                          onClick={() => updateQuantity(itemKey, item.quantity + 1)}
                           style={{
                             width: "28px",
                             height: "28px",
@@ -138,7 +140,7 @@ export default function CartRoute() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => removeItem(item.slug)}
+                          onClick={() => removeItem(itemKey)}
                           className="zg-body"
                           style={{
                             border: 0,
@@ -157,7 +159,8 @@ export default function CartRoute() {
                       AED {item.price * item.quantity}
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
 
               <div

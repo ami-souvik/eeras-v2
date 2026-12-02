@@ -36,7 +36,7 @@ export async function GET(
       .select()
       .from(products)
       .orderBy(asc(products.id));
-    const allProducts = allProductRows.map(mapDbProductToAdminRow);
+    const allProducts = allProductRows.map((row) => mapDbProductToAdminRow(row));
 
     if (!col) {
       return NextResponse.json(

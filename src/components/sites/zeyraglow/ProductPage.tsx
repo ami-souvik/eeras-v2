@@ -2,8 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useEffect, useState } from "react";
-import { PRODUCTS, type ProductData } from "@/data/zeyraglow/products";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import {
+  PRODUCTS,
+  type ProductData,
+  type StorefrontVariant,
+} from "@/data/zeyraglow/products";
 import { useCart } from "./CartProvider";
 import { SiteHeader } from "./SiteHeader";
 import { InnerFooter } from "./SiteFooter";
@@ -23,9 +27,49 @@ export function ProductPage({
   const [activeImage, setActiveImage] = useState(product.primaryImage);
   const [headerTone, setHeaderTone] = useState<"light" | "dark">("dark");
 
-  // Reset active image when product slug changes
+  const productOptions = useMemo(() => product.options ?? [], [product.options]);
+  const productVariants = useMemo(
+    () => product.variants ?? [],
+    [product.variants]
+  );
+
+  const buildInitialSelection = (): Record<string, string> => {
+    if (productVariants.length > 0) {
+      const firstInStock =
+        productVariants.find((v) => v.inventory > 0) ?? productVariants[0];
+      return { ...firstInStock.optionValues };
+    }
+    const init: Record<string, string> = {};
+    for (const opt of productOptions) {
+      if (opt.values.length > 0) {
+        init[opt.name] = opt.values[0].label;
+      }
+    }
+    return init;
+  };
+
+  const [selectedOptions, setSelectedOptions] = useState<
+    Record<string, string>
+  >(buildInitialSelection);
+
+  const activeVariant: StorefrontVariant | undefined = useMemo(() => {
+    if (productVariants.length === 0) return undefined;
+    const exact = productVariants.find((v) =>
+      productOptions.every(
+        (opt) => v.optionValues[opt.name] === selectedOptions[opt.name]
+      )
+    );
+    return exact ?? productVariants[0];
+  }, [productVariants, productOptions, selectedOptions]);
+
+  // Reset active image and selected options when product changes
   useEffect(() => {
-    setActiveImage(product.primaryImage);
+    const nextSel = buildInitialSelection();
+    setSelectedOptions(nextSel);
+    const firstVariant =
+      productVariants.find((v) => v.inventory > 0) ?? productVariants[0];
+    setActiveImage(firstVariant?.image || product.primaryImage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product.primaryImage, product.slug]);
 
   // Body classes and scroll header-tone tracking (matches source product.js)
@@ -103,9 +147,38 @@ export function ProductPage({
     };
   }, [product.slug]);
 
+  function handleSelectOption(optionName: string, valueLabel: string) {
+    const nextSelection = {
+      ...selectedOptions,
+      [optionName]: valueLabel,
+    };
+    setSelectedOptions(nextSelection);
+    if (productVariants.length > 0) {
+      const matched =
+        productVariants.find((v) =>
+          productOptions.every(
+            (opt) => v.optionValues[opt.name] === nextSelection[opt.name]
+          )
+        ) ??
+        productVariants.find((v) => v.optionValues[optionName] === valueLabel);
+      if (matched?.image) {
+        setActiveImage(matched.image);
+      }
+    }
+  }
+
   function handleAddToCart(e: FormEvent) {
     e.preventDefault();
-    addItem(product, 1);
+    if (activeVariant) {
+      addItem(product, 1, {
+        variantId: activeVariant.id,
+        variantTitle: activeVariant.title,
+        price: activeVariant.price,
+        image: activeVariant.image || activeImage,
+      });
+    } else {
+      addItem(product, 1);
+    }
   }
 
   function handleBack() {
@@ -179,8 +252,57 @@ export function ProductPage({
 
               <div className="product-meta">
                 <span>{product.pdpSubtitle}</span>
-                {product.size ? <span>{product.size}</span> : null}
+                {activeVariant?.title || product.size ? (
+                  <span>{activeVariant?.title || product.size}</span>
+                ) : null}
               </div>
+
+              {productOptions.length > 0 ? (
+                <div className="variant-picker" aria-label="Product options">
+                  {productOptions.map((option) => {
+                    const currentVal = selectedOptions[option.name];
+                    return (
+                      <div key={option.name} className="variant-group">
+                        <div className="variant-group__header">
+                          <span className="variant-group__name">
+                            {option.name}
+                          </span>
+                          {currentVal ? (
+                            <span className="variant-group__selected">
+                              {currentVal}
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className="variant-group__options">
+                          {option.values.map((val) => {
+                            const isSelected = currentVal === val.label;
+                            return (
+                              <button
+                                key={val.label}
+                                type="button"
+                                className={`variant-option${isSelected ? " is-selected" : ""}`}
+                                aria-pressed={isSelected}
+                                onClick={() =>
+                                  handleSelectOption(option.name, val.label)
+                                }
+                              >
+                                {val.colorHex ? (
+                                  <span
+                                    className="variant-option__swatch"
+                                    style={{ backgroundColor: val.colorHex }}
+                                    aria-hidden="true"
+                                  />
+                                ) : null}
+                                <span>{val.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : null}
 
               <div className="purchase-block">
                 <div className="price">
@@ -188,7 +310,7 @@ export function ProductPage({
                     <span className="woocommerce-Price-currencySymbol" dir="auto">
                       AED
                     </span>
-                    &nbsp;{product.price}
+                    &nbsp;{activeVariant ? activeVariant.price : product.price}
                   </span>
                 </div>
                 <div className="cart-dash" />

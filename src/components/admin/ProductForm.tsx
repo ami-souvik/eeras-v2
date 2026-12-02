@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import { ProductsIcon, SearchIcon } from "@/components/admin/AdminIcons";
 import { DeleteConfirmModal } from "@/components/admin/DeleteConfirmModal";
+import { VariantsSection } from "@/components/admin/VariantsSection";
 import { ADMIN_COLLECTIONS_STORAGE_KEY } from "@/components/admin/CollectionForm";
 import { uploadImagesToSupabase } from "@/lib/upload-image";
+import type { ProductOption, ProductVariantInput } from "@/db/schema";
 import { PRODUCTS } from "@/data/zeyraglow/products";
 import {
   INITIAL_ADMIN_COLLECTIONS,
@@ -78,9 +80,8 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
   const [hsCode, setHsCode] = useState("");
 
   // Variants
-  const [showVariants, setShowVariants] = useState(false);
-  const [variantOptionName, setVariantOptionName] = useState("Size");
-  const [variantOptionValues, setVariantOptionValues] = useState("200ml");
+  const [productOptions, setProductOptions] = useState<ProductOption[]>([]);
+  const [productVariants, setProductVariants] = useState<ProductVariantInput[]>([]);
 
   // Search engine listing
   const [editingSeo, setEditingSeo] = useState(false);
@@ -260,9 +261,11 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
       setThemeTemplate(match.themeTemplate || "Default product");
       setWeight(match.weight || "0.0");
       setWeightUnit(match.weightUnit || "kg");
-      if (match.size) {
-        setShowVariants(true);
-        setVariantOptionValues(match.size);
+      if (Array.isArray(match.options) && match.options.length > 0) {
+        setProductOptions(match.options);
+      }
+      if (Array.isArray(match.variants) && match.variants.length > 0) {
+        setProductVariants(match.variants);
       }
       setSeoHandle(match.slug);
       setSelectedCollectionSlugs((prev) => {
@@ -365,10 +368,16 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
         ? mediaUrls
         : ["/sites/zeyraglow/media/product-page-cream_jar.webp"],
       status,
-      inventory: Number(quantity) || 0,
+      inventory:
+        productVariants.length > 0
+          ? productVariants.reduce((sum, v) => sum + (Number(v.inventory) || 0), 0)
+          : Number(quantity) || 0,
       category: category || "Moroccan Body Care",
       priceAed: Number(price) || 0,
-      size: showVariants ? variantOptionValues : "200ml",
+      size:
+        productVariants.length > 0
+          ? productVariants.map((v) => v.title).join(", ")
+          : "200ml",
       description,
       compareAtAed: showCompareAt ? compareAtPrice : undefined,
       costAed: showCost ? costPerItem : undefined,
@@ -383,6 +392,8 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
       themeTemplate,
       weight,
       weightUnit,
+      options: productOptions,
+      variants: productVariants,
     };
 
     try {
@@ -1193,42 +1204,17 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
           </section>
 
           {/* 5. Variants card */}
-          <section className="zg-card" aria-label="Variants">
-            <h2 style={{ margin: "0 0 10px", fontSize: "14px", fontWeight: 600 }}>
-              Variants
-            </h2>
-            {!showVariants ? (
-              <button
-                type="button"
-                className="zg-btn zg-btn--secondary"
-                style={{ width: "100%", justifyContent: "flex-start", height: "36px", borderRadius: "10px" }}
-                onClick={() => setShowVariants(true)}
-              >
-                ⊕ Add options like size or color
-              </button>
-            ) : (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
-                <div>
-                  <label className="zg-field-label">Option name</label>
-                  <input
-                    type="text"
-                    className="zg-input"
-                    value={variantOptionName}
-                    onChange={(e) => setVariantOptionName(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label className="zg-field-label">Option values</label>
-                  <input
-                    type="text"
-                    className="zg-input"
-                    value={variantOptionValues}
-                    onChange={(e) => setVariantOptionValues(e.target.value)}
-                  />
-                </div>
-              </div>
-            )}
-          </section>
+          <VariantsSection
+            options={productOptions}
+            variants={productVariants}
+            basePrice={parseFloat(price) || 0}
+            baseSku={sku || title.trim().toUpperCase().replace(/[^A-Z0-9]+/g, "-")}
+            baseInventory={parseInt(quantity, 10) || 0}
+            onChange={(nextOptions, nextVariants) => {
+              setProductOptions(nextOptions);
+              setProductVariants(nextVariants);
+            }}
+          />
 
           {/* 6. Product metafields card */}
           <section className="zg-card" aria-label="Product metafields">

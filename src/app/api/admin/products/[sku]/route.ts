@@ -1,9 +1,10 @@
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
-import { eq, or } from "drizzle-orm";
+import { asc, eq, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { syncProductCollections } from "@/db/collection-sync";
-import { products } from "@/db/schema";
+import { syncProductVariants } from "@/db/variant-sync";
+import { products, productVariants } from "@/db/schema";
 import { mapDbProductToAdminRow } from "@/db/mappers";
 import type { AdminProductRow } from "@/data/admin/storeData";
 
@@ -28,9 +29,26 @@ export async function GET(
       return NextResponse.json({ source: "supabase", product: null }, { status: 404 });
     }
 
+    const variantRows = await db
+      .select()
+      .from(productVariants)
+      .where(eq(productVariants.productId, row.id))
+      .orderBy(asc(productVariants.position));
+
     return NextResponse.json({
       source: "supabase",
-      product: mapDbProductToAdminRow(row),
+      product: mapDbProductToAdminRow(
+        row,
+        variantRows.map((v) => ({
+          id: v.variantKey,
+          title: v.title,
+          optionValues: v.optionValues || {},
+          priceAed: Number(v.priceAed) || 0,
+          inventory: v.inventory,
+          sku: v.sku || "",
+          image: v.image || undefined,
+        }))
+      ),
     });
   } catch (error) {
     return NextResponse.json(
@@ -78,6 +96,7 @@ export async function PATCH(
         ...(body.themeTemplate !== undefined ? { themeTemplate: body.themeTemplate } : {}),
         ...(body.weight !== undefined ? { weight: body.weight } : {}),
         ...(body.weightUnit !== undefined ? { weightUnit: body.weightUnit } : {}),
+        ...(body.options !== undefined ? { options: body.options } : {}),
         updatedAt: new Date(),
       })
       .where(or(eq(products.sku, sku), eq(products.slug, sku)))
@@ -90,6 +109,9 @@ export async function PATCH(
     if (Array.isArray(body.collectionSlugs)) {
       await syncProductCollections(db, updated.id, body.collectionSlugs);
     }
+    if (Array.isArray(body.variants)) {
+      await syncProductVariants(db, updated.id, body.variants);
+    }
 
     revalidatePath("/", "layout");
     revalidatePath("/shop");
@@ -97,7 +119,7 @@ export async function PATCH(
 
     return NextResponse.json({
       source: "supabase",
-      product: mapDbProductToAdminRow(updated),
+      product: mapDbProductToAdminRow(updated, body.variants ?? []),
     });
   } catch (error) {
     return NextResponse.json(

@@ -490,10 +490,75 @@ export function HomePage({ products = PRODUCTS }: { products?: ProductData[] }) 
                               >
                                 AED
                               </span>
-                              &nbsp;{product.price}
+                              &nbsp;
+                              {product.variants && product.variants.length > 0
+                                ? Math.min(
+                                    ...product.variants.map((v) => v.price)
+                                  )
+                                : product.price}
                             </span>
                           </div>
                           <p>{product.homeSubtitle}</p>
+                          {(() => {
+                            const swatchValues = (product.options ?? [])
+                              .flatMap((o) => o.values)
+                              .filter((v) => Boolean(v.colorHex));
+                            const variantCount = product.variants?.length ?? 0;
+                            if (swatchValues.length > 0) {
+                              return (
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: "5px",
+                                    marginTop: "6px",
+                                  }}
+                                  aria-label={`${swatchValues.length} color options`}
+                                >
+                                  {swatchValues.slice(0, 5).map((sw) => (
+                                    <span
+                                      key={sw.label}
+                                      title={sw.label}
+                                      style={{
+                                        width: "10px",
+                                        height: "10px",
+                                        borderRadius: "999px",
+                                        backgroundColor: sw.colorHex,
+                                        border: "1px solid rgba(0,0,0,0.22)",
+                                        display: "inline-block",
+                                      }}
+                                    />
+                                  ))}
+                                  {swatchValues.length > 5 ? (
+                                    <span
+                                      style={{
+                                        fontSize: "10px",
+                                        color: "#6F6F6F",
+                                      }}
+                                    >
+                                      +{swatchValues.length - 5}
+                                    </span>
+                                  ) : null}
+                                </div>
+                              );
+                            }
+                            if (variantCount > 0) {
+                              return (
+                                <span
+                                  style={{
+                                    display: "block",
+                                    marginTop: "4px",
+                                    fontSize: "10px",
+                                    color: "#6F6F6F",
+                                  }}
+                                >
+                                  {variantCount}{" "}
+                                  {variantCount === 1 ? "option" : "options"}
+                                </span>
+                              );
+                            }
+                            return null;
+                          })()}
                         </div>
                       </article>
                     ))

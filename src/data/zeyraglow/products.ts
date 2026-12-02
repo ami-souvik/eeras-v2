@@ -18,6 +18,26 @@ export interface BagContentItem {
   image: string;
 }
 
+export interface StorefrontVariantOptionValue {
+  label: string;
+  colorHex?: string;
+}
+
+export interface StorefrontVariantOption {
+  name: string;
+  values: StorefrontVariantOptionValue[];
+}
+
+export interface StorefrontVariant {
+  id: string;
+  title: string;
+  optionValues: Record<string, string>;
+  price: number;
+  inventory: number;
+  sku?: string;
+  image?: string;
+}
+
 export interface ProductData {
   id: number;
   slug: string;
@@ -43,6 +63,8 @@ export interface ProductData {
   ingredients?: ProductIngredient[];
   bagContents?: BagContentItem[];
   collectionSlugs: string[];
+  options?: StorefrontVariantOption[];
+  variants?: StorefrontVariant[];
 }
 
 export const PRODUCTS: ProductData[] = [

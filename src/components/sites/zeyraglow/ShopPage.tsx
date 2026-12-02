@@ -14,6 +14,15 @@ function ShopProductCard({
   product: ProductData;
   priority?: boolean;
 }) {
+  const displayPrice =
+    product.variants && product.variants.length > 0
+      ? Math.min(...product.variants.map((v) => v.price))
+      : product.price;
+  const swatchValues = (product.options ?? [])
+    .flatMap((o) => o.values)
+    .filter((v) => Boolean(v.colorHex));
+  const variantCount = product.variants?.length ?? 0;
+
   return (
     <Link
       href={`/product/${product.slug}`}
@@ -39,10 +48,52 @@ function ShopProductCard({
         <div className="zg-shop-card-copy">
           <h3 className="zg-body zg-shop-card-title">{product.name}</h3>
           <p className="zg-body zg-shop-card-desc">{product.shopSubtitle}</p>
+          {swatchValues.length > 0 ? (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                marginTop: "6px",
+              }}
+              aria-label={`${swatchValues.length} color options`}
+            >
+              {swatchValues.slice(0, 5).map((sw) => (
+                <span
+                  key={sw.label}
+                  title={sw.label}
+                  style={{
+                    width: "10px",
+                    height: "10px",
+                    borderRadius: "999px",
+                    backgroundColor: sw.colorHex,
+                    border: "1px solid rgba(0,0,0,0.22)",
+                    display: "inline-block",
+                  }}
+                />
+              ))}
+              {swatchValues.length > 5 ? (
+                <span style={{ fontSize: "10px", color: "#6F6F6F" }}>
+                  +{swatchValues.length - 5}
+                </span>
+              ) : null}
+            </div>
+          ) : variantCount > 0 ? (
+            <span
+              style={{
+                display: "block",
+                marginTop: "4px",
+                fontSize: "10px",
+                color: "#6F6F6F",
+              }}
+            >
+              {variantCount} {variantCount === 1 ? "option" : "options"}
+            </span>
+          ) : null}
         </div>
         <h4 className="zg-body zg-shop-card-price">
           <span>
-            <span>AED</span>&nbsp;{product.price}
+            <span>AED</span>&nbsp;{displayPrice}
           </span>
         </h4>
       </div>
