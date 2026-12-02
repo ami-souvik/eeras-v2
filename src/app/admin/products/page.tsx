@@ -3,13 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ProductsIcon, SearchIcon } from "@/components/admin/AdminIcons";
-import { PRODUCTS } from "@/data/zeyraglow/products";
 import {
   AdminProductRow,
   INITIAL_ADMIN_PRODUCTS,
 } from "@/data/admin/storeData";
-
-const KNOWN_SLUGS = new Set(PRODUCTS.map((p) => p.slug));
 
 const STORAGE_KEY = "zg_admin_products_v1";
 
@@ -401,7 +398,7 @@ export default function AdminProductsPage() {
                           Edit
                         </Link>
                         <Link
-                          href={KNOWN_SLUGS.has(product.slug) ? `/product/${product.slug}` : "/shop"}
+                          href={`/product/${product.slug}`}
                           prefetch={false}
                           className="zg-btn zg-btn--secondary"
                           style={{ height: "26px", fontSize: "12px" }}

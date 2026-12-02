@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { desc } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -124,6 +125,10 @@ export async function POST(req: NextRequest) {
         },
       })
       .returning();
+
+    revalidatePath("/", "layout");
+    revalidatePath("/shop");
+    revalidatePath(`/product/${inserted.slug}`);
 
     return NextResponse.json({
       source: "supabase",

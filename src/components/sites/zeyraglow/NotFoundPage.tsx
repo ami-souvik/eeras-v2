@@ -168,7 +168,7 @@ export function NotFoundPage() {
         >
           <img
             ref={imgRef}
-            src="/sites/zeyraglow/media/site-logo-black.svg"
+            src="/sites/eeras/media/site-logo-black.svg"
             alt="Eeras"
           />
         </Link>

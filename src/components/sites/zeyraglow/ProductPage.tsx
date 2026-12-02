@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
-import { getProductBySlug, ProductData } from "@/data/zeyraglow/products";
+import { PRODUCTS, type ProductData } from "@/data/zeyraglow/products";
 import { useCart } from "./CartProvider";
 import { SiteHeader } from "./SiteHeader";
 import { InnerFooter } from "./SiteFooter";
@@ -11,9 +11,13 @@ import "./product.css";
 
 interface ProductPageProps {
   product: ProductData;
+  allProducts?: ProductData[];
 }
 
-export function ProductPage({ product }: ProductPageProps) {
+export function ProductPage({
+  product,
+  allProducts = PRODUCTS,
+}: ProductPageProps) {
   const router = useRouter();
   const { addItem } = useCart();
   const [activeImage, setActiveImage] = useState(product.primaryImage);
@@ -113,10 +117,10 @@ export function ProductPage({ product }: ProductPageProps) {
   }
 
   const pairProduct = product.pairWith
-    ? getProductBySlug(product.pairWith.slug)
+    ? allProducts.find((p) => p.slug === product.pairWith?.slug)
     : undefined;
   const collectionProducts = product.collectionSlugs
-    .map((slug) => getProductBySlug(slug))
+    .map((slug) => allProducts.find((p) => p.slug === slug))
     .filter((item): item is ProductData => Boolean(item));
 
   return (

@@ -979,7 +979,7 @@ export function OurStoryPage() {
         <Link className="logo" href="/" aria-label="Go to Eeras home">
           <img
             decoding="async"
-            src="/sites/zeyraglow/media/site-logo-black.svg"
+            src="/sites/eeras/media/site-logo-black.svg"
             alt="Eeras"
             className="logo__image"
           />
@@ -996,7 +996,7 @@ export function OurStoryPage() {
                 <img
                   decoding="async"
                   className="zg-home-footer-logo"
-                  src="/sites/zeyraglow/media/site-logo-black.svg"
+                  src="/sites/eeras/media/site-logo-black.svg"
                   alt="Eeras"
                 />
               </Link>

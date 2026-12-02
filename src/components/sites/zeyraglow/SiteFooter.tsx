@@ -16,7 +16,7 @@ export function InnerFooter({ hideLogoSlot = false }: InnerFooterProps) {
           >
             <img
               className="zg-inner-footer__logo"
-              src="/sites/zeyraglow/media/site-logo-black.svg"
+              src="/sites/eeras/media/site-logo-black.svg"
               alt="Eeras"
             />
           </div>

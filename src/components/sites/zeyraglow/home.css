@@ -95,7 +95,7 @@
     #zg-elementor-home .hero-bg {
       position: absolute;
       inset: 0;
-      background: url("/sites/zeyraglow/media/homepage_hero.jpg") top / cover no-repeat;
+      background: url("/sites/eeras/media/homepage_hero.png") top / cover no-repeat;
       filter: saturate(1.08) contrast(1.04);
     }
 
@@ -237,8 +237,8 @@
       width: 100%;
       aspect-ratio: 634/394;
       background: #fff;
-      -webkit-mask: url("/sites/zeyraglow/media/site-logo-black.svg") center/contain no-repeat;
-      mask: url("/sites/zeyraglow/media/site-logo-black.svg") center/contain no-repeat;
+      -webkit-mask: url("/sites/eeras/media/site-logo-black.svg") center/contain no-repeat;
+      mask: url("/sites/eeras/media/site-logo-black.svg") center/contain no-repeat;
       filter: drop-shadow(0 12px 30px rgba(0, 0, 0, .14));
     }
 

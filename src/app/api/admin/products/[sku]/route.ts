@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { eq, or } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -83,6 +84,10 @@ export async function PATCH(
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
 
+    revalidatePath("/", "layout");
+    revalidatePath("/shop");
+    revalidatePath(`/product/${updated.slug}`);
+
     return NextResponse.json({
       source: "supabase",
       product: mapDbProductToAdminRow(updated),
@@ -109,6 +114,8 @@ export async function DELETE(
     await db
       .delete(products)
       .where(or(eq(products.sku, sku), eq(products.slug, sku)));
+    revalidatePath("/", "layout");
+    revalidatePath("/shop");
     return NextResponse.json({ source: "supabase", deleted: true });
   } catch (error) {
     return NextResponse.json(

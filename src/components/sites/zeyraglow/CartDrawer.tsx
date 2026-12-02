@@ -31,7 +31,7 @@ export function CartDrawer() {
     >
       <img
         className="cart-scene-brand"
-        src="/sites/zeyraglow/media/site-logo-black.svg"
+        src="/sites/eeras/media/site-logo-black.svg"
         alt="Eeras"
         aria-hidden="true"
       />
