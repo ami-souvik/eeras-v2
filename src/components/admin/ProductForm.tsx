@@ -6,6 +6,7 @@ import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import { ProductsIcon, SearchIcon } from "@/components/admin/AdminIcons";
 import { DeleteConfirmModal } from "@/components/admin/DeleteConfirmModal";
 import { ADMIN_COLLECTIONS_STORAGE_KEY } from "@/components/admin/CollectionForm";
+import { uploadImagesToSupabase } from "@/lib/upload-image";
 import { PRODUCTS } from "@/data/zeyraglow/products";
 import {
   INITIAL_ADMIN_COLLECTIONS,
@@ -36,6 +37,8 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
   const [description, setDescription] = useState("");
   const [showHtml, setShowHtml] = useState(false);
   const [mediaUrls, setMediaUrls] = useState<string[]>([]);
+  const [isUploadingMedia, setIsUploadingMedia] = useState(false);
+  const [mediaUploadError, setMediaUploadError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [category, setCategory] = useState("");
 
@@ -286,11 +289,24 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
       ? ((profit / numericPrice) * 100).toFixed(1)
       : null;
 
-  function handleFileUpload(e: ChangeEvent<HTMLInputElement>) {
+  async function handleFileUpload(e: ChangeEvent<HTMLInputElement>) {
     const files = e.target.files;
     if (!files || !files.length) return;
-    const urls = Array.from(files).map((f) => URL.createObjectURL(f));
-    setMediaUrls((prev) => [...prev, ...urls]);
+    setMediaUploadError(null);
+    setIsUploadingMedia(true);
+    try {
+      const { urls, error } = await uploadImagesToSupabase(files, "products");
+      if (error) {
+        setMediaUploadError(error);
+      } else if (urls.length > 0) {
+        setMediaUrls((prev) => [...prev, ...urls]);
+      }
+    } catch {
+      setMediaUploadError("Upload failed. Please try again.");
+    } finally {
+      setIsUploadingMedia(false);
+      e.target.value = "";
+    }
   }
 
   function handleGenerateCopy() {
@@ -681,9 +697,10 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
                   <button
                     type="button"
                     className="zg-btn zg-btn--subtle"
+                    disabled={isUploadingMedia}
                     onClick={() => fileInputRef.current?.click()}
                   >
-                    Upload new
+                    {isUploadingMedia ? "Uploading..." : "Upload new"}
                   </button>
                   <button
                     type="button"
@@ -694,8 +711,13 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
                   </button>
                 </div>
                 <span className="zg-helper-text" style={{ margin: 0 }}>
-                  Accepts images, videos, or 3D models
+                  Accepts images up to 5 MB (stored in Supabase Storage)
                 </span>
+                {mediaUploadError ? (
+                  <span style={{ fontSize: "12px", color: "#b91c1c" }}>
+                    {mediaUploadError}
+                  </span>
+                ) : null}
               </div>
 
               {pickerOpen ? (

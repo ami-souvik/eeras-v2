@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import { ProductsIcon } from "@/components/admin/AdminIcons";
+import { uploadImagesToSupabase } from "@/lib/upload-image";
 import {
   INITIAL_ADMIN_COLLECTIONS,
   INITIAL_ADMIN_PRODUCTS,
@@ -32,6 +33,7 @@ export function CollectionForm({ mode, slugParam }: CollectionFormProps) {
   const [description, setDescription] = useState("");
   const [showHtml, setShowHtml] = useState(false);
   const [image, setImage] = useState<string | null>(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [collectionType, setCollectionType] = useState<"manual" | "automated">(
     "manual"
   );
@@ -149,10 +151,19 @@ export function CollectionForm({ mode, slugParam }: CollectionFormProps) {
     };
   }, [mode, slugParam]);
 
-  function handleImageUpload(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setImage(URL.createObjectURL(file));
+  async function handleImageUpload(e: ChangeEvent<HTMLInputElement>) {
+    const files = e.target.files;
+    if (!files || !files.length) return;
+    setIsUploadingImage(true);
+    try {
+      const { urls } = await uploadImagesToSupabase(files, "collections");
+      if (urls[0]) {
+        setImage(urls[0]);
+      }
+    } finally {
+      setIsUploadingImage(false);
+      e.target.value = "";
+    }
   }
 
   function wrapFormatting(tag: "b" | "i" | "u") {
@@ -404,7 +415,7 @@ export function CollectionForm({ mode, slugParam }: CollectionFormProps) {
                       <path d="M6.5 13L9 10L11.5 12.5L13.5 10.5L16 13.5" />
                     </svg>
                     <span style={{ fontSize: "12px", color: "#303030", fontWeight: 500 }}>
-                      Add image
+                      {isUploadingImage ? "Uploading..." : "Add image"}
                     </span>
                   </>
                 )}
