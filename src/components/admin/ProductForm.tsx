@@ -3,10 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
-import { ProductsIcon } from "@/components/admin/AdminIcons";
+import { ProductsIcon, SearchIcon } from "@/components/admin/AdminIcons";
+import { DeleteConfirmModal } from "@/components/admin/DeleteConfirmModal";
+import { ADMIN_COLLECTIONS_STORAGE_KEY } from "@/components/admin/CollectionForm";
 import { PRODUCTS } from "@/data/zeyraglow/products";
 import {
+  INITIAL_ADMIN_COLLECTIONS,
   INITIAL_ADMIN_PRODUCTS,
+  type AdminCollection,
   type AdminProductRow,
 } from "@/data/admin/storeData";
 
@@ -24,6 +28,8 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
   const [loaded, setLoaded] = useState(mode === "create");
   const [notFound, setNotFound] = useState(false);
   const [originalKey, setOriginalKey] = useState<string>("");
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Product details
   const [title, setTitle] = useState("");
@@ -83,11 +89,70 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
   const [status, setStatus] = useState<"Active" | "Draft">("Active");
   const [productType, setProductType] = useState("None");
   const [vendor, setVendor] = useState("Eeras");
-  const [collectionInput, setCollectionInput] = useState("");
-  const [addingCollection, setAddingCollection] = useState(false);
+  const [availableCollections, setAvailableCollections] = useState<AdminCollection[]>(
+    INITIAL_ADMIN_COLLECTIONS
+  );
+  const [selectedCollectionSlugs, setSelectedCollectionSlugs] = useState<string[]>([]);
+  const [collectionSearch, setCollectionSearch] = useState("");
+  const [collectionDropdownOpen, setCollectionDropdownOpen] = useState(false);
+  const collectionPickerRef = useRef<HTMLDivElement | null>(null);
   const [tagsInput, setTagsInput] = useState("");
   const [addingTag, setAddingTag] = useState(false);
   const [themeTemplate, setThemeTemplate] = useState("Default product");
+
+  useEffect(() => {
+    let active = true;
+    async function loadCollections() {
+      let cols: AdminCollection[] = INITIAL_ADMIN_COLLECTIONS;
+      try {
+        const res = await fetch("/api/admin/collections");
+        const data = await res.json();
+        if (data?.source === "supabase" && Array.isArray(data.collections)) {
+          cols = data.collections;
+        } else {
+          const raw = window.localStorage.getItem(ADMIN_COLLECTIONS_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) cols = parsed;
+          }
+        }
+      } catch {
+        // Keep initial collections
+      }
+      if (active) {
+        setAvailableCollections(cols);
+      }
+    }
+    loadCollections();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (mode !== "edit" || !loaded || !seoHandle) return;
+    const linked = availableCollections
+      .filter((c) => c.productSlugs?.includes(seoHandle))
+      .map((c) => c.slug);
+    if (linked.length > 0) {
+      setSelectedCollectionSlugs((prev) =>
+        Array.from(new Set([...prev, ...linked]))
+      );
+    }
+  }, [mode, loaded, seoHandle, availableCollections]);
+
+  useEffect(() => {
+    function handleOutsideClick(e: MouseEvent) {
+      if (
+        collectionPickerRef.current &&
+        !collectionPickerRef.current.contains(e.target as Node)
+      ) {
+        setCollectionDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, []);
 
   useEffect(() => {
     if (mode !== "edit") return;
@@ -169,8 +234,21 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
       setVendor(match.vendor || "Eeras");
       setProductType(match.productType || "None");
       if (match.collections) {
-        setAddingCollection(true);
-        setCollectionInput(match.collections);
+        const parts = match.collections
+          .split(",")
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean);
+        setSelectedCollectionSlugs((prev) =>
+          prev.length > 0
+            ? prev
+            : availableCollections
+                .filter(
+                  (c) =>
+                    parts.includes(c.slug.toLowerCase()) ||
+                    parts.includes(c.title.toLowerCase())
+                )
+                .map((c) => c.slug)
+        );
       }
       if (match.tags) {
         setAddingTag(true);
@@ -184,6 +262,12 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
         setVariantOptionValues(match.size);
       }
       setSeoHandle(match.slug);
+      setSelectedCollectionSlugs((prev) => {
+        const linked = availableCollections
+          .filter((c) => c.productSlugs?.includes(match.slug))
+          .map((c) => c.slug);
+        return Array.from(new Set([...prev, ...linked]));
+      });
       setLoaded(true);
     }
 
@@ -251,7 +335,11 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
         ? originalKey
         : `ZG-${generatedSlug.slice(0, 12).toUpperCase()}`);
 
-    const updatedRow: AdminProductRow = {
+    const selectedCollectionTitles = availableCollections
+      .filter((c) => selectedCollectionSlugs.includes(c.slug))
+      .map((c) => c.title);
+
+    const updatedRow: AdminProductRow & { collectionSlugs: string[] } = {
       slug: generatedSlug,
       sku: resolvedSku,
       name: cleanTitle,
@@ -270,7 +358,11 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
       costAed: showCost ? costPerItem : undefined,
       vendor,
       productType,
-      collections: collectionInput || undefined,
+      collections:
+        selectedCollectionTitles.length > 0
+          ? selectedCollectionTitles.join(", ")
+          : undefined,
+      collectionSlugs: selectedCollectionSlugs,
       tags: tagsInput || undefined,
       themeTemplate,
       weight,
@@ -330,6 +422,7 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
   }
 
   async function handleDelete() {
+    setIsDeleting(true);
     try {
       if (originalKey) {
         await fetch(
@@ -339,6 +432,9 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
       }
     } catch {
       // Fallback cleanly
+    } finally {
+      setIsDeleting(false);
+      setDeleteModalOpen(false);
     }
 
     const existing = readStoredList();
@@ -422,7 +518,7 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
               type="button"
               className="zg-btn zg-btn--secondary"
               style={{ color: "#b91c1c" }}
-              onClick={handleDelete}
+              onClick={() => setDeleteModalOpen(true)}
             >
               Delete
             </button>
@@ -1252,28 +1348,173 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
               />
             </div>
 
-            <div>
+            <div ref={collectionPickerRef} style={{ position: "relative" }}>
               <span className="zg-field-label">Collections</span>
-              <div style={{ border: "1px solid rgba(0,0,0,0.14)", borderRadius: "9px", padding: "6px 8px" }}>
-                {!addingCollection ? (
-                  <button
-                    type="button"
-                    className="zg-pill-toggle"
-                    onClick={() => setAddingCollection(true)}
-                  >
-                    ⊕ Add collections
-                  </button>
-                ) : (
+              <div
+                style={{
+                  border: "1px solid rgba(0,0,0,0.16)",
+                  borderRadius: "9px",
+                  padding: "6px 8px",
+                  background: "#ffffff",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "6px",
+                }}
+              >
+                {selectedCollectionSlugs.length > 0 ? (
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "5px" }}>
+                    {selectedCollectionSlugs.map((colSlug) => {
+                      const col = availableCollections.find(
+                        (c) => c.slug === colSlug
+                      );
+                      return (
+                        <span
+                          key={colSlug}
+                          className="zg-pill-toggle is-active"
+                          style={{ padding: "2px 8px", fontSize: "12px" }}
+                        >
+                          {col?.title || colSlug}
+                          <button
+                            type="button"
+                            aria-label={`Remove ${col?.title || colSlug}`}
+                            onClick={() =>
+                              setSelectedCollectionSlugs((prev) =>
+                                prev.filter((s) => s !== colSlug)
+                              )
+                            }
+                            style={{
+                              border: 0,
+                              background: "transparent",
+                              cursor: "pointer",
+                              padding: "0 0 0 3px",
+                              fontSize: "13px",
+                              lineHeight: 1,
+                            }}
+                          >
+                            ×
+                          </button>
+                        </span>
+                      );
+                    })}
+                  </div>
+                ) : null}
+
+                <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                  <SearchIcon size={13} />
                   <input
                     type="text"
-                    className="zg-input"
-                    value={collectionInput}
-                    onChange={(e) => setCollectionInput(e.target.value)}
-                    placeholder="Daily Rituals"
-                    style={{ height: "26px" }}
+                    value={collectionSearch}
+                    onFocus={() => setCollectionDropdownOpen(true)}
+                    onChange={(e) => {
+                      setCollectionSearch(e.target.value);
+                      setCollectionDropdownOpen(true);
+                    }}
+                    placeholder="Search collections..."
+                    aria-label="Search collections"
+                    style={{
+                      border: 0,
+                      outline: "none",
+                      width: "100%",
+                      font: "inherit",
+                      fontSize: "12.5px",
+                      background: "transparent",
+                    }}
                   />
-                )}
+                </div>
               </div>
+
+              {collectionDropdownOpen ? (
+                <div
+                  role="listbox"
+                  aria-label="Available collections"
+                  style={{
+                    position: "absolute",
+                    left: 0,
+                    right: 0,
+                    top: "100%",
+                    marginTop: "4px",
+                    background: "#ffffff",
+                    borderRadius: "12px",
+                    boxShadow: "0 12px 28px rgba(0,0,0,0.14), 0 0 0 1px rgba(0,0,0,0.08)",
+                    maxHeight: "220px",
+                    overflowY: "auto",
+                    padding: "6px",
+                    zIndex: 40,
+                  }}
+                >
+                  {availableCollections
+                    .filter((c) => {
+                      const q = collectionSearch.trim().toLowerCase();
+                      return (
+                        !q ||
+                        c.title.toLowerCase().includes(q) ||
+                        c.slug.toLowerCase().includes(q)
+                      );
+                    })
+                    .map((col) => {
+                      const isSelected = selectedCollectionSlugs.includes(
+                        col.slug
+                      );
+                      return (
+                        <button
+                          key={col.slug}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          onClick={() => {
+                            setSelectedCollectionSlugs((prev) =>
+                              isSelected
+                                ? prev.filter((s) => s !== col.slug)
+                                : [...prev, col.slug]
+                            );
+                          }}
+                          style={{
+                            width: "100%",
+                            textAlign: "left",
+                            border: 0,
+                            background: isSelected ? "#f3f4f6" : "transparent",
+                            borderRadius: "8px",
+                            padding: "7px 9px",
+                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            gap: "8px",
+                            font: "inherit",
+                            fontSize: "12.5px",
+                          }}
+                        >
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontWeight: isSelected ? 600 : 400 }}>
+                            <span>{isSelected ? "☑" : "☐"}</span>
+                            <span>{col.title}</span>
+                          </span>
+                          <span style={{ fontSize: "11px", color: "#616161" }}>
+                            {col.productSlugs?.length ?? 0}
+                          </span>
+                        </button>
+                      );
+                    })}
+
+                  {availableCollections.filter((c) => {
+                    const q = collectionSearch.trim().toLowerCase();
+                    return (
+                      !q ||
+                      c.title.toLowerCase().includes(q) ||
+                      c.slug.toLowerCase().includes(q)
+                    );
+                  }).length === 0 ? (
+                    <div style={{ padding: "8px 10px", fontSize: "12px", color: "#616161", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <span>No matching collections</span>
+                      <Link
+                        href="/admin/products/collections/new"
+                        style={{ color: "#101010", fontWeight: 500 }}
+                      >
+                        + Create
+                      </Link>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
 
             <div>
@@ -1318,6 +1559,14 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
           </section>
         </aside>
       </div>
+
+      <DeleteConfirmModal
+        open={deleteModalOpen}
+        itemName={title || "this product"}
+        isDeleting={isDeleting}
+        onCancel={() => setDeleteModalOpen(false)}
+        onConfirm={handleDelete}
+      />
     </form>
   );
 }

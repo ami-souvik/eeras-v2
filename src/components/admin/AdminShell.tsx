@@ -43,7 +43,7 @@ const PRIMARY_NAV: NavItem[] = [
     href: "/admin/products",
     icon: <ProductsIcon />,
     subItems: [
-      { label: "Collections", href: "/admin/products?view=collections" },
+      { label: "Collections", href: "/admin/products/collections" },
       { label: "Inventory", href: "/admin/products?view=inventory" },
     ],
   },
@@ -63,6 +63,7 @@ const COMMAND_LINKS = [
   { label: "Home Dashboard", href: "/admin", section: "Navigation" },
   { label: "Orders", href: "/admin/orders", section: "Navigation" },
   { label: "Products Catalog (4 SKUs)", href: "/admin/products", section: "Navigation" },
+  { label: "Collections", href: "/admin/products/collections", section: "Navigation" },
   { label: "Customers", href: "/admin/customers", section: "Navigation" },
   { label: "Growth & Attribution", href: "/admin/growth", section: "Navigation" },
   { label: "Discounts", href: "/admin/discounts", section: "Navigation" },

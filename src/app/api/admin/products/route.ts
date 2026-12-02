@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { desc } from "drizzle-orm";
 import { getDb } from "@/db";
+import { syncProductCollections } from "@/db/collection-sync";
 import { products } from "@/db/schema";
 import { mapDbProductToAdminRow } from "@/db/mappers";
 import {
@@ -74,7 +75,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ source: "supabase", products: [] });
     }
 
-    const item = body as AdminProductRow;
+    const item = body as AdminProductRow & { collectionSlugs?: string[] };
     const [inserted] = await db
       .insert(products)
       .values({
@@ -125,6 +126,10 @@ export async function POST(req: NextRequest) {
         },
       })
       .returning();
+
+    if (Array.isArray(item.collectionSlugs)) {
+      await syncProductCollections(db, inserted.id, item.collectionSlugs);
+    }
 
     revalidatePath("/", "layout");
     revalidatePath("/shop");

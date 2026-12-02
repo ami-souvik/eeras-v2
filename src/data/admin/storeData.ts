@@ -250,6 +250,55 @@ export const ANALYTICS_SERIES = [
   { label: "Dec 2", current: 1620, previous: 1120 },
 ];
 
+export interface AdminCollectionCondition {
+  field: "title" | "category" | "price";
+  operator: "contains" | "equals" | "greater_than";
+  value: string;
+}
+
+export interface AdminCollection {
+  id?: number;
+  slug: string;
+  title: string;
+  description: string;
+  image: string | null;
+  collectionType: "manual" | "automated";
+  conditions: AdminCollectionCondition[];
+  sortOrder: string;
+  salesChannels: number;
+  themeTemplate: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  productSlugs: string[];
+}
+
+export const INITIAL_ADMIN_COLLECTIONS: AdminCollection[] = [
+  {
+    slug: "frontpage",
+    title: "Home page",
+    description: "",
+    image: null,
+    collectionType: "manual",
+    conditions: [],
+    sortOrder: "most-relevant",
+    salesChannels: 2,
+    themeTemplate: "Default collection",
+    productSlugs: ["glow-nila-body-cream"],
+  },
+  {
+    slug: "daily-rituals",
+    title: "Daily Rituals",
+    description: "Built for everyday use with Moroccan Nila and argan oil.",
+    image: "/sites/zeyraglow/media/product-page-cream_jar.webp",
+    collectionType: "manual",
+    conditions: [],
+    sortOrder: "most-relevant",
+    salesChannels: 2,
+    themeTemplate: "Default collection",
+    productSlugs: ["glow-nila-body-cream", "glow-nila-body-scrub"],
+  },
+];
+
 export const PRODUCT_SALES_BREAKDOWN = [
   { name: "Glow Nila Body Cream", slug: "glow-nila-body-cream", units: 42, revenueAed: 5418 },
   { name: "Glow Nila Body Scrub", slug: "glow-nila-body-scrub", units: 36, revenueAed: 4284 },

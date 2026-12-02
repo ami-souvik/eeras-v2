@@ -3,9 +3,18 @@ loadLocalEnv();
 
 import { eq } from "drizzle-orm";
 import { getDb } from "./index";
-import { customers, discounts, orders, products, user } from "./schema";
+import {
+  collectionProducts,
+  collections,
+  customers,
+  discounts,
+  orders,
+  products,
+  user,
+} from "./schema";
 import { getAuth } from "@/lib/auth";
 import {
+  INITIAL_ADMIN_COLLECTIONS,
   INITIAL_ADMIN_CUSTOMERS,
   INITIAL_ADMIN_DISCOUNTS,
   INITIAL_ADMIN_ORDERS,
@@ -97,6 +106,50 @@ async function seed() {
         status: d.status,
       })
       .onConflictDoNothing({ target: discounts.code });
+  }
+
+  console.log("Seeding Eeras collections...");
+  const allDbProducts = await db.select().from(products);
+  const productIdBySlug = new Map(allDbProducts.map((p) => [p.slug, p.id]));
+
+  for (const col of INITIAL_ADMIN_COLLECTIONS) {
+    const [savedCol] = await db
+      .insert(collections)
+      .values({
+        slug: col.slug,
+        title: col.title,
+        description: col.description,
+        image: col.image,
+        collectionType: col.collectionType,
+        conditions: col.conditions,
+        sortOrder: col.sortOrder,
+        salesChannels: col.salesChannels,
+        themeTemplate: col.themeTemplate,
+      })
+      .onConflictDoNothing({ target: collections.slug })
+      .returning();
+
+    const colId =
+      savedCol?.id ??
+      (
+        await db
+          .select({ id: collections.id })
+          .from(collections)
+          .where(eq(collections.slug, col.slug))
+          .limit(1)
+      )[0]?.id;
+
+    if (colId) {
+      for (let i = 0; i < col.productSlugs.length; i++) {
+        const pid = productIdBySlug.get(col.productSlugs[i]);
+        if (pid) {
+          await db
+            .insert(collectionProducts)
+            .values({ collectionId: colId, productId: pid, position: i })
+            .onConflictDoNothing();
+        }
+      }
+    }
   }
 
   console.log("Seeding default admin user...");

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ProductsIcon, SearchIcon } from "@/components/admin/AdminIcons";
+import { DeleteConfirmModal } from "@/components/admin/DeleteConfirmModal";
 import {
   AdminProductRow,
   INITIAL_ADMIN_PRODUCTS,
@@ -16,6 +17,8 @@ export default function AdminProductsPage() {
   const [tab, setTab] = useState<"All" | "Active" | "Draft">("All");
   const [query, setQuery] = useState("");
   const [viewMenuOpen, setViewMenuOpen] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<AdminProductRow | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -120,6 +123,25 @@ export default function AdminProductsPage() {
       } catch {
         // Ignore network errors in local mode
       }
+    }
+  }
+
+  async function confirmDeleteProduct() {
+    if (!pendingDelete) return;
+    setIsDeleting(true);
+    const key = pendingDelete.sku || pendingDelete.slug;
+    persistLocal(
+      products.filter((p) => (p.sku || p.slug) !== key)
+    );
+    try {
+      await fetch(`/api/admin/products/${encodeURIComponent(key)}`, {
+        method: "DELETE",
+      });
+    } catch {
+      // Ignore network errors in local mode
+    } finally {
+      setIsDeleting(false);
+      setPendingDelete(null);
     }
   }
 
@@ -405,6 +427,15 @@ export default function AdminProductsPage() {
                         >
                           Preview
                         </Link>
+                        <button
+                          type="button"
+                          onClick={() => setPendingDelete(product)}
+                          className="zg-btn zg-btn--secondary"
+                          style={{ height: "26px", fontSize: "12px", color: "#b91c1c" }}
+                          aria-label={`Delete ${product.name}`}
+                        >
+                          Delete
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -414,6 +445,14 @@ export default function AdminProductsPage() {
           </div>
         </div>
       )}
+
+      <DeleteConfirmModal
+        open={Boolean(pendingDelete)}
+        itemName={pendingDelete?.name || "this product"}
+        isDeleting={isDeleting}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={confirmDeleteProduct}
+      />
     </div>
   );
 }

@@ -6,7 +6,14 @@ import {
   serial,
   text,
   timestamp,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
+
+export interface CollectionCondition {
+  field: "title" | "category" | "price";
+  operator: "contains" | "equals" | "greater_than";
+  value: string;
+}
 
 export const products = pgTable("products", {
   id: serial("id").primaryKey(),
@@ -75,9 +82,51 @@ export const discounts = pgTable("discounts", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const collections = pgTable("collections", {
+  id: serial("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  title: text("title").notNull(),
+  description: text("description").default(""),
+  image: text("image"),
+  collectionType: text("collection_type").notNull().default("manual"),
+  conditions: jsonb("conditions")
+    .$type<CollectionCondition[]>()
+    .notNull()
+    .default([]),
+  sortOrder: text("sort_order").notNull().default("most-relevant"),
+  salesChannels: integer("sales_channels").notNull().default(2),
+  themeTemplate: text("theme_template").notNull().default("Default collection"),
+  seoTitle: text("seo_title"),
+  seoDescription: text("seo_description"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const collectionProducts = pgTable(
+  "collection_products",
+  {
+    id: serial("id").primaryKey(),
+    collectionId: integer("collection_id")
+      .notNull()
+      .references(() => collections.id, { onDelete: "cascade" }),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    position: integer("position").notNull().default(0),
+  },
+  (table) => [
+    uniqueIndex("collection_products_unique_idx").on(
+      table.collectionId,
+      table.productId
+    ),
+  ]
+);
+
 export * from "./auth-schema";
 
 export type DbProduct = typeof products.$inferSelect;
 export type NewDbProduct = typeof products.$inferInsert;
 export type DbOrder = typeof orders.$inferSelect;
 export type NewDbOrder = typeof orders.$inferInsert;
+export type DbCollection = typeof collections.$inferSelect;
+export type NewDbCollection = typeof collections.$inferInsert;

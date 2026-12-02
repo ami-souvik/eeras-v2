@@ -95,7 +95,7 @@
     #zg-elementor-home .hero-bg {
       position: absolute;
       inset: 0;
-      background: url("/sites/eeras/media/homepage_hero.png") top / cover no-repeat;
+      background: url("/sites/eeras/media/homepage_hero.webp") top / cover no-repeat;
       filter: saturate(1.08) contrast(1.04);
     }
 

@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { eq, or } from "drizzle-orm";
 import { getDb } from "@/db";
+import { syncProductCollections } from "@/db/collection-sync";
 import { products } from "@/db/schema";
 import { mapDbProductToAdminRow } from "@/db/mappers";
 import type { AdminProductRow } from "@/data/admin/storeData";
@@ -45,7 +46,9 @@ export async function PATCH(
 ) {
   const { sku } = await context.params;
   const db = getDb();
-  const body = (await req.json()) as Partial<AdminProductRow>;
+  const body = (await req.json()) as Partial<AdminProductRow> & {
+    collectionSlugs?: string[];
+  };
 
   if (!db) {
     return NextResponse.json({ source: "local", saved: false });
@@ -82,6 +85,10 @@ export async function PATCH(
 
     if (!updated) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+
+    if (Array.isArray(body.collectionSlugs)) {
+      await syncProductCollections(db, updated.id, body.collectionSlugs);
     }
 
     revalidatePath("/", "layout");
