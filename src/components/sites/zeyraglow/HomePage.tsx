@@ -560,12 +560,12 @@ export function HomePage() {
 
             <a
               className="social-handle"
-              href="https://www.instagram.com/zeyraglow/"
+              href="https://www.instagram.com/eeras/"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Visit Zeyra Glow on Instagram"
+              aria-label="Visit Eeras on Instagram"
             >
-              @zeyraglow
+              @eeras
             </a>
 
             <h2 className="social-title">
@@ -579,10 +579,10 @@ export function HomePage() {
                 <a
                   key={card.handle}
                   className="insta"
-                  href="https://www.instagram.com/zeyraglow/"
+                  href="https://www.instagram.com/eeras/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Open Zeyra Glow Instagram post gallery"
+                  aria-label="Open Eeras Instagram post gallery"
                 >
                   <div className="dotline">
                     <span className="dot" />
@@ -594,10 +594,10 @@ export function HomePage() {
 
               <a
                 className="see"
-                href="https://www.instagram.com/zeyraglow/"
+                href="https://www.instagram.com/eeras/"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Visit Zeyra Glow on Instagram"
+                aria-label="Visit Eeras on Instagram"
               >
                 <img
                   decoding="async"
@@ -633,16 +633,16 @@ export function HomePage() {
               />
 
               <div className="zg-home-footer-brand">
-                <Link href="/" aria-label="Zeyra Glow home">
+                <Link href="/" aria-label="Eeras home">
                   <img
                     decoding="async"
                     className="zg-home-footer-logo"
                     src="/sites/zeyraglow/media/site-logo-black.svg"
-                    alt="Zeyra Glow"
+                    alt="Eeras"
                   />
                 </Link>
                 <p className="zg-home-footer-copy">
-                  &copy; Zeyra Glow,
+                  &copy; Eeras,
                   <br />
                   All rights reserved
                 </p>
@@ -677,7 +677,7 @@ export function HomePage() {
                       className="zg-home-footer-link"
                       href="/product/signature-bag"
                     >
-                      The Zeyra Ritual Bag
+                      The Eeras Ritual Bag
                     </Link>
                   </div>
                 </div>
@@ -741,17 +741,17 @@ export function HomePage() {
                     </a>
                     <a
                       className="zg-home-footer-link"
-                      href="mailto:enquiries@zeyraglow.com"
+                      href="mailto:enquiries@eeras.com"
                     >
-                      enquiries@zeyraglow.com
+                      enquiries@eeras.com
                     </a>
                     <a
                       className="zg-home-footer-link"
-                      href="https://www.instagram.com/zeyraglow/"
+                      href="https://www.instagram.com/eeras/"
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      @zeyraglow
+                      @eeras
                     </a>
                   </div>
                 </div>

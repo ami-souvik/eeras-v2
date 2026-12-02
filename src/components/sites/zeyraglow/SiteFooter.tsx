@@ -8,7 +8,7 @@ export function InnerFooter({ hideLogoSlot = false }: InnerFooterProps) {
   return (
     <footer className="zg-inner-footer" aria-label="Footer">
       <div className="zg-inner-footer__inner">
-        <Link className="zg-inner-footer__brand" href="/" aria-label="Zeyra Glow home">
+        <Link className="zg-inner-footer__brand" href="/" aria-label="Eeras home">
           <div
             className={`zg-inner-footer__logo-wrap${hideLogoSlot ? " zg-shop-footer-logo" : ""
               }`}
@@ -17,11 +17,11 @@ export function InnerFooter({ hideLogoSlot = false }: InnerFooterProps) {
             <img
               className="zg-inner-footer__logo"
               src="/sites/zeyraglow/media/site-logo-black.svg"
-              alt="Zeyra Glow"
+              alt="Eeras"
             />
           </div>
           <p className="zg-body zg-inner-footer__copy-desktop">
-            &copy; Zeyra Glow, All rights reserved
+            &copy; Eeras, All rights reserved
           </p>
         </Link>
 
@@ -50,7 +50,7 @@ export function InnerFooter({ hideLogoSlot = false }: InnerFooterProps) {
                 className="zg-body zg-inner-footer__link"
                 href="/product/signature-bag"
               >
-                The Zeyra Ritual Bag
+                The Eeras Ritual Bag
               </Link>
             </div>
             <h4 className="zg-body zg-inner-footer__label">Products</h4>
@@ -106,17 +106,17 @@ export function InnerFooter({ hideLogoSlot = false }: InnerFooterProps) {
               </a>
               <a
                 className="zg-body zg-inner-footer__link"
-                href="mailto:enquiries@zeyraglow.com"
+                href="mailto:enquiries@eeras.com"
               >
-                enquiries@zeyraglow.com
+                enquiries@eeras.com
               </a>
               <a
                 className="zg-body zg-inner-footer__link"
-                href="https://www.instagram.com/zeyraglow/"
+                href="https://www.instagram.com/eeras/"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                @zeyraglow
+                @eeras
               </a>
             </div>
             <div className="zg-inner-footer__contacts-desktop">
@@ -131,7 +131,7 @@ export function InnerFooter({ hideLogoSlot = false }: InnerFooterProps) {
 
           <div className="zg-inner-footer__copy-mobile-row">
             <p className="zg-body">
-              &copy; Zeyra Glow, <br />
+              &copy; Eeras, <br />
               All rights reserved
             </p>
           </div>

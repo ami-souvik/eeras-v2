@@ -70,7 +70,7 @@ export const INITIAL_ADMIN_PRODUCTS: AdminProductRow[] = PRODUCTS.map((p, idx) =
   priceAed: p.price,
   size: p.size ?? "Standard",
   description: p.pdpSubtitle,
-  vendor: "Zeyra Glow",
+  vendor: "Eeras",
   mediaUrls: p.gallery,
 }));
 
@@ -94,7 +94,7 @@ export const INITIAL_ADMIN_ORDERS: AdminOrder[] = [
     customer: "Noura Al Hashimi",
     email: "noura.h@example.ae",
     emirate: "Abu Dhabi",
-    itemsSummary: "The Zeyra Ritual Bag",
+    itemsSummary: "The Eeras Ritual Bag",
     itemCount: 1,
     totalAed: 52,
     paymentStatus: "Paid",
@@ -254,5 +254,5 @@ export const PRODUCT_SALES_BREAKDOWN = [
   { name: "Glow Nila Body Cream", slug: "glow-nila-body-cream", units: 42, revenueAed: 5418 },
   { name: "Glow Nila Body Scrub", slug: "glow-nila-body-scrub", units: 36, revenueAed: 4284 },
   { name: "Glow Nila Powder", slug: "glow-nila-powder", units: 29, revenueAed: 2291 },
-  { name: "The Zeyra Ritual Bag", slug: "signature-bag", units: 19, revenueAed: 665 },
+  { name: "The Eeras Ritual Bag", slug: "signature-bag", units: 19, revenueAed: 665 },
 ];

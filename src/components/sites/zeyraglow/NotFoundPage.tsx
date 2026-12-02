@@ -164,12 +164,12 @@ export function NotFoundPage() {
           ref={logoRef}
           href="/"
           className="zg-404-dock-logo"
-          aria-label="Go to the Zeyra Glow homepage"
+          aria-label="Go to the Eeras homepage"
         >
           <img
             ref={imgRef}
             src="/sites/zeyraglow/media/site-logo-black.svg"
-            alt="Zeyra Glow"
+            alt="Eeras"
           />
         </Link>
       </section>

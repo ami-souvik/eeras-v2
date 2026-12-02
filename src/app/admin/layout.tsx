@@ -7,8 +7,8 @@ import { user as userTable } from "@/db/auth-schema";
 import { getAuth } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "Zeyra Glow Admin",
-  description: "Store management portal for Zeyra Glow.",
+  title: "Eeras Admin",
+  description: "Store management portal for Eeras.",
 };
 
 export default async function AdminLayout({

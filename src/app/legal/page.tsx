@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import { LegalPage } from "@/components/sites/zeyraglow/LegalPage";
 
 export const metadata: Metadata = {
-  title: "Legal — Zeyra Glow",
-  description: "Shipping & returns, Privacy policy, and Terms & conditions for Zeyra Glow.",
+  title: "Legal — Eeras",
+  description: "Shipping & returns, Privacy policy, and Terms & conditions for Eeras.",
 };
 
 export default function LegalRoute() {

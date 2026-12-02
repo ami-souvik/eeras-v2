@@ -7,7 +7,7 @@ import { PRODUCTS } from "@/data/zeyraglow/products";
 
 const QUICK_PROMPTS = [
   "Summarize today's UAE orders",
-  "Top-selling Zeyra Glow product",
+  "Top-selling Eeras product",
   "Check active discount codes",
 ];
 
@@ -31,7 +31,7 @@ export default function AdminHomePage() {
       );
     } else {
       setReply(
-        "Zeyra Glow has 4 active Moroccan Nila essentials, AED 12,658 in 30-day gross sales, and a 34% returning customer rate across the UAE."
+        "Eeras has 4 active Moroccan Nila essentials, AED 12,658 in 30-day gross sales, and a 34% returning customer rate across the UAE."
       );
     }
   }
@@ -52,7 +52,7 @@ export default function AdminHomePage() {
             Storefront live
           </span>
           <Link href="/" className="zg-btn zg-btn--primary" style={{ height: "28px" }}>
-            Open zeyraglow
+            Open Eeras
           </Link>
         </div>
         <span style={{ fontSize: "12px", color: "#616161" }}>
@@ -66,7 +66,7 @@ export default function AdminHomePage() {
           Welcome to Shopify
           <br />
           Let&apos;s manage{" "}
-          <span className="zg-home-greeting-store">Zeyra Glow</span>
+          <span className="zg-home-greeting-store">Eeras</span>
         </h1>
 
         <form className="zg-sidekick-box" onSubmit={handleSubmit}>
@@ -183,7 +183,7 @@ export default function AdminHomePage() {
               <h3 className="zg-onboarding-title">Manage catalog &amp; stock</h3>
               <p className="zg-onboarding-desc">
                 Update pricing, UAE inventory levels, and product descriptions for
-                all {PRODUCTS.length} Zeyra Glow essentials.
+                all {PRODUCTS.length} Eeras essentials.
               </p>
             </div>
           </div>
@@ -211,7 +211,7 @@ export default function AdminHomePage() {
                 }}
               >
                 <span style={{ fontSize: "11px", opacity: 0.75 }}>
-                  Zeyra Glow Theme
+                  Eeras Theme
                 </span>
                 <span style={{ fontSize: "15px", fontWeight: 500, lineHeight: "20px" }}>
                   Moroccan Nila body care, designed for daily rituals.
@@ -288,7 +288,7 @@ export default function AdminHomePage() {
           <div className="zg-onboarding-body">
             <h3 className="zg-onboarding-title">Discounts &amp; rituals</h3>
             <p className="zg-onboarding-desc">
-              Manage GLOW15, FREESHIP199, and bundle promo codes for Zeyra Glow
+              Manage GLOW15, FREESHIP199, and bundle promo codes for Eeras
               customers.
             </p>
           </div>

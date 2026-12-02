@@ -17,10 +17,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = getProductBySlug(slug);
   if (!product) {
-    return { title: "Product not found — Zeyra Glow" };
+    return { title: "Product not found — Eeras" };
   }
   return {
-    title: `${product.name} — Zeyra Glow`,
+    title: `${product.name} — Eeras`,
     description: product.pdpSubtitle,
   };
 }

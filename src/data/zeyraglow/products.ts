@@ -201,7 +201,7 @@ export const PRODUCTS: ProductData[] = [
     ],
     pairWith: {
       slug: "signature-bag",
-      name: "The Zeyra Ritual Bag",
+      name: "The Eeras Ritual Bag",
       copy: "Use Glow Nila Scrub before Glow Nila Body Butter to maintain skin comfort, or\u00a0on its own every day",
       image: "/sites/zeyraglow/media/bag.webp",
     },
@@ -235,14 +235,14 @@ export const PRODUCTS: ProductData[] = [
   {
     id: 214,
     slug: "signature-bag",
-    name: "The Zeyra Ritual Bag",
+    name: "The Eeras Ritual Bag",
     price: 35,
-    homeSubtitle: "Elevate your order with our signature Zeyra Glow",
+    homeSubtitle: "Elevate your order with our signature Eeras",
     shopSubtitle:
-      "Elevate your order with our signature Zeyra Glow gift bag, designed to make your ritual ready to gift.",
+      "Elevate your order with our signature Eeras gift bag, designed to make your ritual ready to gift.",
     pdpSubtitle:
-      "Elevate your order with our signature Zeyra Glow gift bag, designed to make your ritual ready to gift.",
-    collectionDesc: "Elevate your order with our signature Zeyra Glow\u2026",
+      "Elevate your order with our signature Eeras gift bag, designed to make your ritual ready to gift.",
+    collectionDesc: "Elevate your order with our signature Eeras\u2026",
     primaryImage: "/sites/zeyraglow/media/bag.webp",
     hoverImage: "/sites/zeyraglow/media/products.webp",
     gallery: [

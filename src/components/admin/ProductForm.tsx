@@ -82,7 +82,7 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
   // Right rail
   const [status, setStatus] = useState<"Active" | "Draft">("Active");
   const [productType, setProductType] = useState("None");
-  const [vendor, setVendor] = useState("Zeyra Glow");
+  const [vendor, setVendor] = useState("Eeras");
   const [collectionInput, setCollectionInput] = useState("");
   const [addingCollection, setAddingCollection] = useState(false);
   const [tagsInput, setTagsInput] = useState("");
@@ -166,7 +166,7 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
       setSku(match.sku || match.slug.toUpperCase());
       setShowSku(true);
       setStatus(match.status);
-      setVendor(match.vendor || "Zeyra Glow");
+      setVendor(match.vendor || "Eeras");
       setProductType(match.productType || "None");
       if (match.collections) {
         setAddingCollection(true);
@@ -943,8 +943,8 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
                     <option value="Store default · Sample box - 22 × 13.7 × 4.2 cm, 0 kg">
                       Store default · Sample box - 22 × 13.7 × 4.2 cm, 0 kg
                     </option>
-                    <option value="Zeyra Ritual Mailer - 24 × 18 × 8 cm">
-                      Zeyra Ritual Mailer - 24 × 18 × 8 cm
+                    <option value="Eeras Ritual Mailer - 24 × 18 × 8 cm">
+                      Eeras Ritual Mailer - 24 × 18 × 8 cm
                     </option>
                   </select>
                 </div>
@@ -1144,7 +1144,7 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
             </div>
             <p className="zg-helper-text" style={{ margin: 0 }}>
               {title.trim()
-                ? `${seoTitle || title} · https://zeyraglow.com/product/${seoHandle || title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`
+                ? `${seoTitle || title} · https://eeras.com/product/${seoHandle || title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`
                 : "Add a title and description to see how this product might appear in a search engine listing"}
             </p>
             {editingSeo ? (

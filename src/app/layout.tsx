@@ -4,7 +4,7 @@ import { CartProvider } from "@/components/sites/zeyraglow/CartProvider";
 import { CartDrawer } from "@/components/sites/zeyraglow/CartDrawer";
 
 export const metadata: Metadata = {
-  title: "Zeyra Glow | Moroccan Body Care & Skincare Essentials",
+  title: "Eeras | Moroccan Body Care & Skincare Essentials",
   description:
     "Inspired by Moroccan beauty rituals and crafted with natural ingredients for soft, radiant skin.",
   icons: {

@@ -21,7 +21,7 @@ export default function AdminOnlineStorePage() {
               Current theme
             </span>
             <h2 style={{ margin: "0 0 4px", fontSize: "16px", fontWeight: 600 }}>
-              Zeyra Glow Editorial v2.0
+              Eeras Editorial v2.0
             </h2>
             <p style={{ margin: 0, color: "#616161", fontSize: "13px" }}>
               TikTok Sans &amp; Outfit typography · Moroccan Nila story scroll ·
@@ -48,7 +48,7 @@ export default function AdminOnlineStorePage() {
         </div>
         <iframe
           src="/"
-          title="Zeyra Glow storefront preview"
+          title="Eeras storefront preview"
           style={{ width: "100%", height: "540px", border: 0, display: "block" }}
         />
       </div>

@@ -20,8 +20,8 @@ const SETTINGS_TABS: SettingsSection[] = [
 
 export default function AdminSettingsPage() {
   const [active, setActive] = useState<SettingsSection>("General");
-  const [storeName, setStoreName] = useState("Zeyra Glow");
-  const [contactEmail, setContactEmail] = useState("info@zeyraglow.com");
+  const [storeName, setStoreName] = useState("Eeras");
+  const [contactEmail, setContactEmail] = useState("info@eeras.com");
   const [savedNotice, setSavedNotice] = useState(false);
 
   return (
@@ -33,7 +33,7 @@ export default function AdminSettingsPage() {
         </div>
         <span className="zg-status-pill">
           <span className="zg-dot zg-dot--green" />
-          zeyraglow.com
+          eeras.com
         </span>
       </div>
 

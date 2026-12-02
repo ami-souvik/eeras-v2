@@ -2,7 +2,7 @@ import { GrowthIcon } from "@/components/admin/AdminIcons";
 
 const CHANNELS = [
   { channel: "Direct", sessions: 1420, orders: 54, conversion: "3.8%", salesAed: 5640 },
-  { channel: "Instagram (@zeyra.glow)", sessions: 980, orders: 42, conversion: "4.3%", salesAed: 4390 },
+  { channel: "Instagram (@eeras)", sessions: 980, orders: 42, conversion: "4.3%", salesAed: 4390 },
   { channel: "TikTok (@tsulangeyor / creators)", sessions: 640, orders: 30, conversion: "4.7%", salesAed: 2628 },
 ];
 

@@ -81,7 +81,7 @@ export default function AdminLoginPage() {
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontWeight: 600, fontSize: "15px", color: "#101010" }}>
             <ShopifyBagIcon size={22} />
-            <span>Zeyra Glow Admin</span>
+            <span>Eeras Admin</span>
           </div>
           <Link
             href="/"
@@ -95,7 +95,7 @@ export default function AdminLoginPage() {
           Log in
         </h1>
         <p style={{ margin: "0 0 20px", fontSize: "13px", color: "#616161" }}>
-          Continue to Zeyra Glow store administration
+          Continue to Eeras store administration
         </p>
 
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
@@ -109,7 +109,7 @@ export default function AdminLoginPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@zeyraglow.com"
+              placeholder="admin@eeras.com"
               className="zg-input"
             />
           </div>

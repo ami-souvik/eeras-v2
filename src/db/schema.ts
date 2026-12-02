@@ -25,7 +25,7 @@ export const products = pgTable("products", {
     .notNull()
     .default("/sites/zeyraglow/media/product-page-cream_jar.webp"),
   mediaUrls: jsonb("media_urls").$type<string[]>().notNull().default([]),
-  vendor: text("vendor").notNull().default("Zeyra Glow"),
+  vendor: text("vendor").notNull().default("Eeras"),
   productType: text("product_type").default("None"),
   collections: text("collections"),
   tags: text("tags"),

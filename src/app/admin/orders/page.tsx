@@ -84,7 +84,7 @@ export default function AdminOrdersPage() {
               const url = URL.createObjectURL(blob);
               const a = document.createElement("a");
               a.href = url;
-              a.download = "zeyra-glow-orders.csv";
+              a.download = "eeras-orders.csv";
               a.click();
               URL.revokeObjectURL(url);
             }}

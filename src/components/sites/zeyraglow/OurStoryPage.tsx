@@ -691,11 +691,11 @@ export function OurStoryPage() {
               <img
                 decoding="async"
                 src="/sites/zeyraglow/media/90b091ade6edf3233b5307f926e1a1c3d575b5c3.png"
-                alt="Zeyra Glow product"
+                alt="Eeras product"
                 className="hero__image"
               />
               <p className="hero__text">
-                Zeyra Glow came from
+                Eeras came from
                 <br />
                 paying attention to what
                 <br />
@@ -718,7 +718,7 @@ export function OurStoryPage() {
             <img
               decoding="async"
               src="/sites/zeyraglow/media/Rectangle-1739338322.png"
-              alt="Zeyra Glow powder texture"
+              alt="Eeras powder texture"
               className="story__image"
             />
             <div className="story__columns">
@@ -970,17 +970,17 @@ export function OurStoryPage() {
             <img
               decoding="async"
               src="/sites/zeyraglow/media/Rectangle-1739338278.png"
-              alt="Zeyra Glow face mask"
+              alt="Eeras face mask"
               className="faq__image"
             />
           </div>
         </section>
 
-        <Link className="logo" href="/" aria-label="Go to Zeyra Glow home">
+        <Link className="logo" href="/" aria-label="Go to Eeras home">
           <img
             decoding="async"
             src="/sites/zeyraglow/media/site-logo-black.svg"
-            alt="Zeyra Glow"
+            alt="Eeras"
             className="logo__image"
           />
         </Link>
@@ -992,16 +992,16 @@ export function OurStoryPage() {
         >
           <div className="zg-home-footer-inner">
             <div className="zg-home-footer-brand">
-              <Link href="/" aria-label="Zeyra Glow home">
+              <Link href="/" aria-label="Eeras home">
                 <img
                   decoding="async"
                   className="zg-home-footer-logo"
                   src="/sites/zeyraglow/media/site-logo-black.svg"
-                  alt="Zeyra Glow"
+                  alt="Eeras"
                 />
               </Link>
               <p className="zg-home-footer-copy">
-                &copy; Zeyra Glow,
+                &copy; Eeras,
                 <br />
                 All rights reserved
               </p>
@@ -1036,7 +1036,7 @@ export function OurStoryPage() {
                     className="zg-home-footer-link"
                     href="/product/signature-bag"
                   >
-                    The Zeyra Ritual Bag
+                    The Eeras Ritual Bag
                   </Link>
                 </div>
               </div>
@@ -1092,17 +1092,17 @@ export function OurStoryPage() {
                   </a>
                   <a
                     className="zg-home-footer-link"
-                    href="mailto:enquiries@zeyraglow.com"
+                    href="mailto:enquiries@eeras.com"
                   >
-                    enquiries@zeyraglow.com
+                    enquiries@eeras.com
                   </a>
                   <a
                     className="zg-home-footer-link"
-                    href="https://www.instagram.com/zeyraglow/"
+                    href="https://www.instagram.com/eeras/"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    @zeyraglow
+                    @eeras
                   </a>
                 </div>
               </div>

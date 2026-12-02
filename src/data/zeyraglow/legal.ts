@@ -41,9 +41,9 @@ export const LEGAL_TABS: LegalTabData[] = [
         heading: "Order policy",
         paragraphs: [
           "Once an order has been placed, it cannot be modified after processing. Please ensure all shipping and contact details are correct before completing your purchase.",
-          "For any questions regarding your order, please contact our customer support team at enquiries@zeyraglow.com.",
+          "For any questions regarding your order, please contact our customer support team at enquiries@eeras.com.",
         ],
-        emailLink: "enquiries@zeyraglow.com",
+        emailLink: "enquiries@eeras.com",
       },
     ],
   },
@@ -54,9 +54,9 @@ export const LEGAL_TABS: LegalTabData[] = [
     sections: [
       {
         paragraphs: [
-          "This policy explains what we do with your information when you visit our website or buy something from us. Zeyra Glow is responsible for the information described here. If you have a question about any of it, write to us at zeyraglow@gmail.com and we will answer you.",
+          "This policy explains what we do with your information when you visit our website or buy something from us. Eeras is responsible for the information described here. If you have a question about any of it, write to us at eeras@gmail.com and we will answer you.",
         ],
-        emailLink: "zeyraglow@gmail.com",
+        emailLink: "eeras@gmail.com",
       },
       {
         heading: "What we collect",
@@ -81,7 +81,7 @@ export const LEGAL_TABS: LegalTabData[] = [
       {
         heading: "Marketing",
         paragraphs: [
-          "We only send marketing emails to people who signed up for them. Every one of them has an unsubscribe link, and you can also reply to any email or write to zeyraglow@gmail.com and we will take you off the list.",
+          "We only send marketing emails to people who signed up for them. Every one of them has an unsubscribe link, and you can also reply to any email or write to eeras@gmail.com and we will take you off the list.",
           "Unsubscribing stops the marketing but not the essentials. We will still send order confirmations and delivery updates for anything you have actually bought.",
         ],
       },
@@ -114,7 +114,7 @@ export const LEGAL_TABS: LegalTabData[] = [
       {
         heading: "Your rights",
         paragraphs: [
-          "You can ask us what we hold about you, ask for a copy, ask us to correct anything wrong, ask us to delete it, ask us to stop using it for something, or withdraw a permission you gave us earlier. Write to zeyraglow@gmail.com and tell us what you need. It costs nothing, and we may ask you to confirm who you are before we send personal information anywhere.",
+          "You can ask us what we hold about you, ask for a copy, ask us to correct anything wrong, ask us to delete it, ask us to stop using it for something, or withdraw a permission you gave us earlier. Write to eeras@gmail.com and tell us what you need. It costs nothing, and we may ask you to confirm who you are before we send personal information anywhere.",
         ],
       },
       {
@@ -138,7 +138,7 @@ export const LEGAL_TABS: LegalTabData[] = [
       {
         heading: "Contact us",
         paragraphs: [
-          "Write to zeyraglow@gmail.com for anything about your information or your order. We aim to reply within two business days.",
+          "Write to eeras@gmail.com for anything about your information or your order. We aim to reply within two business days.",
         ],
       },
     ],
@@ -156,7 +156,7 @@ export const LEGAL_TABS: LegalTabData[] = [
       {
         heading: "About us",
         paragraphs: [
-          "Zeyra Glow is a body care brand based in the United Arab Emirates. You can reach us at zeyraglow@gmail.com or by replying to your order confirmation email",
+          "Eeras is a body care brand based in the United Arab Emirates. You can reach us at eeras@gmail.com or by replying to your order confirmation email",
         ],
       },
       {
@@ -213,7 +213,7 @@ export const LEGAL_TABS: LegalTabData[] = [
           "Opened or used products cannot be returned or refunded. This is for hygiene and safety reasons, because these products go onto skin and we cannot resell anything that has been opened.",
           "Once we receive a return and check its condition, we refund to your original payment method within 5 to 10 business days. The original delivery charge is refunded only where the return is our fault.",
           "For hygiene and safety reasons, we cannot accept returns of products that have been opened, used, or had their protective seal removed, unless the product is defective, damaged, incorrectly supplied, or the customer is otherwise entitled to a remedy under applicable UAE consumer protection law.",
-          "For returns made due to a change of mind, the customer is responsible for the cost of returning the product to us. If the product is defective, damaged, or incorrectly supplied, Zeyra Glow will cover the applicable return or replacement costs.",
+          "For returns made due to a change of mind, the customer is responsible for the cost of returning the product to us. If the product is defective, damaged, or incorrectly supplied, Eeras will cover the applicable return or replacement costs.",
         ],
       },
       {
@@ -237,7 +237,7 @@ export const LEGAL_TABS: LegalTabData[] = [
       {
         heading: "Our content",
         paragraphs: [
-          "The Zeyra Glow name, our logo, our photography and the writing on our site belong to us. You are welcome to browse and share our pages for personal use. Using our content or branding commercially needs our written permission first.",
+          "The Eeras name, our logo, our photography and the writing on our site belong to us. You are welcome to browse and share our pages for personal use. Using our content or branding commercially needs our written permission first.",
         ],
       },
       {
@@ -280,7 +280,7 @@ export const LEGAL_TABS: LegalTabData[] = [
       {
         heading: "Contact us",
         paragraphs: [
-          "Write to zeyraglow@gmail.com or reply to your order confirmation email. We aim to reply within two business days.",
+          "Write to eeras@gmail.com or reply to your order confirmation email. We aim to reply within two business days.",
         ],
       },
     ],

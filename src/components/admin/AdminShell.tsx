@@ -134,7 +134,7 @@ export function AdminShell({
     if (!q) return;
     if (q.includes("order") || q.includes("unfulfilled")) {
       setSidekickReply(
-        "Zeyra Glow currently has 2 unfulfilled UAE orders (#1014 for Amira Al Maktoum in Dubai — AED 248, and #1011 for Sara Al Suwaidi — AED 136)."
+        "Eeras currently has 2 unfulfilled UAE orders (#1014 for Amira Al Maktoum in Dubai — AED 248, and #1011 for Sara Al Suwaidi — AED 136)."
       );
     } else if (q.includes("product") || q.includes("top") || q.includes("sell")) {
       setSidekickReply(
@@ -146,7 +146,7 @@ export function AdminShell({
       );
     } else {
       setSidekickReply(
-        `Store summary for Zeyra Glow: 4 active Moroccan Nila products, AED 12,658 gross sales over the last 30 days, and primary market UAE (AED).`
+        `Store summary for Eeras: 4 active Moroccan Nila products, AED 12,658 gross sales over the last 30 days, and primary market UAE (AED).`
       );
     }
   }
@@ -171,9 +171,9 @@ export function AdminShell({
         aria-label="Admin navigation"
       >
         <div className="zg-admin-sidebar-top">
-          <Link href="/admin" className="zg-admin-brand" title="Zeyra Glow Admin">
+          <Link href="/admin" className="zg-admin-brand" title="Eeras Admin">
             <ShopifyBagIcon size={20} />
-            {!collapsed ? <span>Zeyra Glow</span> : null}
+            {!collapsed ? <span>Eeras</span> : null}
           </Link>
 
           <button
@@ -274,8 +274,8 @@ export function AdminShell({
                 target="_blank"
                 rel="noreferrer"
                 className="zg-admin-collapse-btn"
-                title="View Zeyra Glow storefront"
-                aria-label="View Zeyra Glow storefront"
+                title="View Eeras storefront"
+                aria-label="View Eeras storefront"
               >
                 <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">
                   <path d="M2.5 10C4.5 6.5 7 5 10 5C13 5 15.5 6.5 17.5 10C15.5 13.5 13 15 10 15C7 15 4.5 13.5 2.5 10Z" />
@@ -304,8 +304,8 @@ export function AdminShell({
             <>
               <div className="zg-admin-store-row">
                 <span style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "12.5px", fontWeight: 500 }}>
-                  <span className="zg-admin-store-badge">ZEY</span>
-                  <span>Zeyra Glow</span>
+                  <span className="zg-admin-store-badge">EER</span>
+                  <span>Eeras</span>
                 </span>
                 <BellIcon size={15} />
               </div>
@@ -367,8 +367,8 @@ export function AdminShell({
             href="/admin"
             style={{ display: "inline-flex", alignItems: "center", gap: "8px", color: "#101010", textDecoration: "none", fontWeight: 600 }}
           >
-            <span className="zg-admin-store-badge">ZEY</span>
-            <span>Zeyra Glow</span>
+            <span className="zg-admin-store-badge">EER</span>
+            <span>Eeras</span>
           </Link>
           <Link
             href="/"
@@ -533,7 +533,7 @@ export function AdminShell({
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
-              <strong style={{ fontSize: "14px" }}>Zeyra Glow Admin</strong>
+              <strong style={{ fontSize: "14px" }}>Eeras Admin</strong>
               <button
                 type="button"
                 className="zg-btn zg-btn--subtle"
@@ -583,7 +583,7 @@ export function AdminShell({
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "12px" }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontWeight: 600, fontSize: "14px" }}>
                 <SidekickBadgeIcon size={20} />
-                Sidekick for Zeyra Glow
+                Sidekick for Eeras
               </span>
               <button
                 type="button"

@@ -194,7 +194,7 @@ export default function AdminProductsPage() {
                 style={{ textAlign: "left", width: "100%" }}
                 onClick={loadCatalog}
               >
-                Zeyra Glow catalog (4 SKUs)
+                Eeras catalog (4 SKUs)
               </button>
             </div>
           ) : null}

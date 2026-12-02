@@ -37,7 +37,7 @@ function StorefrontLoginContent() {
         }
       } else {
         const res = await signUp.email({
-          name: name.trim() || "Zeyra Guest",
+          name: name.trim() || "Eeras Guest",
           email: email.trim(),
           password,
         });
@@ -72,7 +72,7 @@ function StorefrontLoginContent() {
               Account
             </p>
             <h1 className="zg-heading-b" style={{ margin: 0 }}>
-              {mode === "signin" ? "Sign in to Zeyra Glow" : "Create your account"}
+              {mode === "signin" ? "Sign in to Eeras" : "Create your account"}
             </h1>
           </div>
 

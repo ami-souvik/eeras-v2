@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
             size: item.size,
             image: item.image,
             mediaUrls: item.mediaUrls ?? [item.image],
-            vendor: item.vendor ?? "Zeyra Glow",
+            vendor: item.vendor ?? "Eeras",
           })
           .onConflictDoNothing({ target: products.sku });
       }
@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
         size: item.size || "200ml",
         image: item.image || "/sites/zeyraglow/media/product-page-cream_jar.webp",
         mediaUrls: item.mediaUrls ?? [item.image],
-        vendor: item.vendor || "Zeyra Glow",
+        vendor: item.vendor || "Eeras",
         productType: item.productType || "None",
         collections: item.collections || null,
         tags: item.tags || null,
@@ -113,7 +113,7 @@ export async function POST(req: NextRequest) {
           size: item.size || "200ml",
           image: item.image || "/sites/zeyraglow/media/product-page-cream_jar.webp",
           mediaUrls: item.mediaUrls ?? [item.image],
-          vendor: item.vendor || "Zeyra Glow",
+          vendor: item.vendor || "Eeras",
           productType: item.productType || "None",
           collections: item.collections || null,
           tags: item.tags || null,

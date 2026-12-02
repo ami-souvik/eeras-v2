@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
         customerName,
         customerEmail,
         emirate,
-        itemsSummary: String(body.itemsSummary || "Zeyra Glow Ritual"),
+        itemsSummary: String(body.itemsSummary || "Eeras Ritual"),
         itemCount: Number(body.itemCount || 1),
         totalAed: String(totalAed),
         paymentStatus: "Paid",

@@ -332,12 +332,12 @@ export function ShopPage() {
           ref={logoRef}
           href="/"
           className="zg-scroll-logo"
-          aria-label="Zeyra Glow Home"
+          aria-label="Eeras Home"
         >
           <img
             ref={imgRef}
             src="/sites/zeyraglow/media/site-logo-black.svg"
-            alt="Zeyra Glow"
+            alt="Eeras"
           />
         </Link>
       </main>

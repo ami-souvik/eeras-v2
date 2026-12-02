@@ -32,7 +32,7 @@ export function CartDrawer() {
       <img
         className="cart-scene-brand"
         src="/sites/zeyraglow/media/site-logo-black.svg"
-        alt="Zeyra Glow"
+        alt="Eeras"
         aria-hidden="true"
       />
       <img

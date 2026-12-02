@@ -19,7 +19,7 @@ async function seed() {
     process.exit(1);
   }
 
-  console.log("Seeding Zeyra Glow products...");
+  console.log("Seeding Eeras products...");
   for (const item of INITIAL_ADMIN_PRODUCTS) {
     await db
       .insert(products)
@@ -35,7 +35,7 @@ async function seed() {
         size: item.size,
         image: item.image,
         mediaUrls: item.mediaUrls ?? [item.image],
-        vendor: item.vendor ?? "Zeyra Glow",
+        vendor: item.vendor ?? "Eeras",
       })
       .onConflictDoUpdate({
         target: products.sku,
@@ -50,7 +50,7 @@ async function seed() {
       });
   }
 
-  console.log("Seeding Zeyra Glow customers...");
+  console.log("Seeding Eeras customers...");
   for (const c of INITIAL_ADMIN_CUSTOMERS) {
     await db
       .insert(customers)
@@ -65,7 +65,7 @@ async function seed() {
       .onConflictDoNothing({ target: customers.email });
   }
 
-  console.log("Seeding Zeyra Glow orders...");
+  console.log("Seeding Eeras orders...");
   for (const o of INITIAL_ADMIN_ORDERS) {
     await db
       .insert(orders)
@@ -84,7 +84,7 @@ async function seed() {
       .onConflictDoNothing({ target: orders.orderNumber });
   }
 
-  console.log("Seeding Zeyra Glow discounts...");
+  console.log("Seeding Eeras discounts...");
   for (const d of INITIAL_ADMIN_DISCOUNTS) {
     await db
       .insert(discounts)
@@ -102,7 +102,7 @@ async function seed() {
   console.log("Seeding default admin user...");
   const auth = getAuth();
   if (auth) {
-    const adminEmail = "admin@zeyraglow.com";
+    const adminEmail = "admin@eeras.com";
     const [existingAdmin] = await db
       .select()
       .from(user)
@@ -112,9 +112,9 @@ async function seed() {
     if (!existingAdmin) {
       await auth.api.signUpEmail({
         body: {
-          name: "Zeyra Glow Admin",
+          name: "Eeras Admin",
           email: adminEmail,
-          password: process.env.ADMIN_SEED_PASSWORD || "ZeyraAdmin2026!",
+          password: process.env.ADMIN_SEED_PASSWORD || "EerasAdmin2026!",
         },
       });
     }
