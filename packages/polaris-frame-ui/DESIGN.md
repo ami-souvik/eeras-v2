@@ -55,6 +55,7 @@ In a host Tailwind v4 project, ensure `globals.css` includes `@source "<path-to>
 - **Feedback & Containers:** `Badge`, `Card`, `CardSection`, `Modal`, `DeleteConfirmModal`
 - **Navigation & Layout:** `AdminShell`, `PageHeader`, `AdminIcons`
 - **Interactive Patterns:**
+  - `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCard`, `TableToolbar`, `TableTab`, `TableEmpty` — Composable data table primitives with muted `#fafafa` headers, `tabular-nums` support, filter tabs, and empty state.
   - `SearchablePicklist` — Searchable popover with single/multi select, checkboxes, optional color swatches, removable chip tags, and `+ Add new entry`.
   - `MediaDropzone` — Responsive image grid with primary preview, remove action, and pluggable `onUpload(files)` callback.
 

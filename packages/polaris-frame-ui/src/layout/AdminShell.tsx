@@ -393,7 +393,7 @@ export function AdminShell({
             : null}
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 pb-24 pt-4 md:px-6 md:py-5">
+        <div className="mx-auto w-full max-w-[1240px] flex-1 overflow-y-auto px-4 pb-24 pt-4 md:px-6 md:py-5">
           {children}
         </div>
       </main>

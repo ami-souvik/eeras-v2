@@ -2,6 +2,14 @@
 
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 import { SearchIcon } from "../icons/AdminIcons";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../primitives/Table";
 
 export interface ProductOptionValue {
   label: string;
@@ -807,29 +815,29 @@ export function VariantsSection({
             </button>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-black/10">
-            <table className="w-full border-collapse text-left text-[13px] [&_th]:border-b [&_th]:border-black/8 [&_th]:bg-[#f7f7f7] [&_th]:px-3 [&_th]:py-2.5 [&_th]:text-xs [&_th]:font-medium [&_th]:text-[#616161] [&_td]:border-b [&_td]:border-black/8 [&_td]:px-3 [&_td]:py-2.5 [&_tr:last-child_td]:border-b-0">
-              <thead>
-                <tr>
-                  <th style={{ width: "36px" }}>
+          <div className="overflow-hidden rounded-xl border border-black/10">
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead style={{ width: "36px" }}>
                     <input type="checkbox" aria-label="Select all variants" />
-                  </th>
-                  <th>Variant</th>
-                  <th style={{ width: "140px" }}>Price</th>
-                  <th style={{ width: "110px" }}>Available</th>
-                  <th style={{ width: "90px" }}>Publishing</th>
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                  <TableHead>Variant</TableHead>
+                  <TableHead style={{ width: "140px" }}>Price</TableHead>
+                  <TableHead style={{ width: "110px" }}>Available</TableHead>
+                  <TableHead style={{ width: "90px" }}>Publishing</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {filteredVariants.map((variant) => (
-                  <tr key={variant.id}>
-                    <td>
+                  <TableRow key={variant.id}>
+                    <TableCell>
                       <input
                         type="checkbox"
                         aria-label={`Select ${variant.title}`}
                       />
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                         <button
                           type="button"
@@ -894,8 +902,8 @@ export function VariantsSection({
                           </div>
                         </div>
                       </div>
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       <div className="flex h-[30px] items-center overflow-hidden rounded-lg border border-black/15 bg-white px-2 focus-within:border-[#005bd3]">
                         <span style={{ color: "#616161", fontSize: "11.5px" }}>
                           {currencySymbol}
@@ -914,8 +922,8 @@ export function VariantsSection({
                           aria-label={`${variant.title} price`}
                         />
                       </div>
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       <input
                         type="number"
                         min="0"
@@ -928,14 +936,14 @@ export function VariantsSection({
                         className="h-[30px] w-full rounded-lg border border-black/15 bg-white px-2.5 text-[13px] text-[#101010] outline-none focus:border-[#005bd3]"
                         aria-label={`${variant.title} available quantity`}
                       />
-                    </td>
-                    <td style={{ color: "#616161", fontSize: "12px" }}>
+                    </TableCell>
+                    <TableCell muted className="text-xs">
                       2 · 0
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
 
             <div
               style={{

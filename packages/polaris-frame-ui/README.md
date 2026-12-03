@@ -4,7 +4,7 @@ A reusable React + Tailwind CSS v4 design system modeled after the **Shopify Pol
 
 It is split into two layers so you can use the core primitives in any SaaS, CRM, CMS, or internal dashboard—and opt into commerce blocks only when needed:
 
-- **Core Design System (`@polaris-frame/ui`):** `AdminShell`, `PageHeader`, `Card`, `CardSection`, `Button`, `Field`, `Input`, `Textarea`, `Select`, `Checkbox`, `Badge`, `Modal`, `DeleteConfirmModal`, `SearchablePicklist`, `MediaDropzone`, and `AdminIcons`.
+- **Core Design System (`@polaris-frame/ui`):** `AdminShell`, `PageHeader`, `Card`, `CardSection`, `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCard`, `TableToolbar`, `TableTab`, `TableEmpty`, `Button`, `Field`, `Input`, `Textarea`, `Select`, `Checkbox`, `Badge`, `Modal`, `DeleteConfirmModal`, `SearchablePicklist`, `MediaDropzone`, and `AdminIcons`.
 - **Commerce Layer (`@polaris-frame/ui/commerce`):** `VariantsSection`.
 
 See [DESIGN.md](./DESIGN.md) for full visual tokens, typography, elevation, and component guidelines.
