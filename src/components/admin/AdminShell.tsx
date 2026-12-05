@@ -94,10 +94,7 @@ export function AdminShell({
 
   if (needsAuthRedirect) {
     return (
-      <div
-        className="zg-admin-frame"
-        style={{ alignItems: "center", justifyContent: "center", color: "#fff" }}
-      >
+      <div className="zg-admin-frame flex min-h-screen w-full items-center justify-center bg-[#0a0a0a] text-sm text-white">
         Redirecting to Admin Login...
       </div>
     );
@@ -165,28 +162,14 @@ export function AdminShell({
               router.push("/admin/login");
               router.refresh();
             }}
-            style={{
-              appearance: "none",
-              background: "transparent",
-              border: "1px solid rgba(255,255,255,0.2)",
-              borderRadius: "9999px",
-              color: "#e3e3e3",
-              fontSize: "12px",
-              padding: "5px 10px",
-              cursor: "pointer",
-            }}
+            className="w-full cursor-pointer rounded-full border border-white/20 bg-transparent px-2.5 py-1.5 text-xs text-[#e3e3e3] transition-colors hover:bg-white/10 hover:text-white"
           >
             Sign out
           </button>
         ) : (
           <Link
             href="/admin/login"
-            style={{
-              textAlign: "center",
-              color: "#c5c5c5",
-              fontSize: "11.5px",
-              textDecoration: "none",
-            }}
+            className="block text-center text-[11.5px] text-[#c5c5c5] no-underline hover:text-white"
           >
             Admin login
           </Link>

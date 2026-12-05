@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { eq } from "drizzle-orm";
 import { AdminShell } from "@/components/admin/AdminShell";
-import "./admin-legacy.css";
 import { getDb } from "@/db";
 import { user as userTable } from "@/db/auth-schema";
 import { getAuth } from "@/lib/auth";

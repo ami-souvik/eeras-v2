@@ -2,7 +2,7 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
-@source "../../packages/polaris-frame-ui/src";
+@source "../../node_modules/@polaris-frame/ui/src";
 
 :root {
   --zg-full-100: 100%;

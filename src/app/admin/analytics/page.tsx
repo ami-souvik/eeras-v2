@@ -1,6 +1,21 @@
 "use client";
 
-import { AnalyticsIcon } from "@/components/admin/AdminIcons";
+import {
+  AnalyticsIcon,
+  Card,
+  KpiCard,
+  KpiGrid,
+  PageLayout,
+  StatusPill,
+  Table,
+  TableBody,
+  TableCard,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableToolbar,
+} from "@polaris-frame/ui";
 import {
   ANALYTICS_SERIES,
   PRODUCT_SALES_BREAKDOWN,
@@ -26,58 +41,73 @@ export default function AdminAnalyticsPage() {
   }).join(" ");
 
   return (
-    <div>
-      <div className="zg-admin-page-header">
-        <div className="zg-admin-page-title-wrap">
-          <AnalyticsIcon size={18} />
-          <h1 className="zg-admin-page-title">Analytics</h1>
+    <PageLayout
+      icon={<AnalyticsIcon size={18} />}
+      title="Analytics"
+      actions={
+        <div className="flex items-center gap-2">
+          <StatusPill>Last 30 days</StatusPill>
+          <StatusPill>AED</StatusPill>
         </div>
-        <div className="zg-admin-actions-row">
-          <span className="zg-status-pill">Last 30 days</span>
-          <span className="zg-status-pill">AED</span>
-        </div>
-      </div>
+      }
+    >
+      <KpiGrid columns={4}>
+        <KpiCard
+          label="Gross sales"
+          value="AED 12,658"
+          delta="+18.4%"
+          deltaTone="positive"
+        />
+        <KpiCard
+          label="Returning customer rate"
+          value="34.2%"
+          delta="+4.1%"
+          deltaTone="positive"
+        />
+        <KpiCard
+          label="Orders fulfilled"
+          value="124"
+          delta="98.4% fulfillment rate"
+        />
+        <KpiCard label="Orders" value="126" delta="+14 this week" />
+      </KpiGrid>
 
-      <div className="zg-kpi-grid">
-        <div className="zg-kpi-card">
-          <span className="zg-kpi-label">Gross sales</span>
-          <span className="zg-kpi-value">AED 12,658</span>
-          <span className="zg-kpi-delta">+18.4%</span>
-        </div>
-        <div className="zg-kpi-card">
-          <span className="zg-kpi-label">Returning customer rate</span>
-          <span className="zg-kpi-value">34.2%</span>
-          <span className="zg-kpi-delta">+4.1%</span>
-        </div>
-        <div className="zg-kpi-card">
-          <span className="zg-kpi-label">Orders fulfilled</span>
-          <span className="zg-kpi-value">124</span>
-          <span className="zg-kpi-delta">98.4% fulfillment rate</span>
-        </div>
-        <div className="zg-kpi-card">
-          <span className="zg-kpi-label">Orders</span>
-          <span className="zg-kpi-value">126</span>
-          <span className="zg-kpi-delta">+14 this week</span>
-        </div>
-      </div>
-
-      <div className="zg-analytics-split">
-        <div className="zg-card">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "10px" }}>
+      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <Card>
+          <div className="mb-2.5 flex items-baseline justify-between">
             <div>
-              <div style={{ fontSize: "13px", fontWeight: 600 }}>Total sales over time</div>
-              <div style={{ fontSize: "20px", fontWeight: 600, marginTop: "4px" }}>
+              <div className="text-[13px] font-semibold text-[#101010]">
+                Total sales over time
+              </div>
+              <div className="mt-1 text-xl font-semibold text-[#101010] tabular-nums">
                 AED 12,658.00
               </div>
             </div>
-            <span style={{ fontSize: "11.5px", color: "#616161" }}>
+            <span className="text-[11.5px] text-[#616161]">
               Nov 2 – Dec 2, 2026
             </span>
           </div>
 
-          <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ width: "100%", height: "auto", display: "block" }}>
-            <line x1={padX} y1={svgH - padY} x2={svgW - padX} y2={svgH - padY} stroke="#e5e7eb" strokeWidth="1" />
-            <line x1={padX} y1={svgH / 2} x2={svgW - padX} y2={svgH / 2} stroke="#f1f5f9" strokeWidth="1" />
+          <svg
+            viewBox={`0 0 ${svgW} ${svgH}`}
+            className="block h-auto w-full"
+          >
+            <line
+              x1={padX}
+              y1={svgH - padY}
+              x2={svgW - padX}
+              y2={svgH - padY}
+              stroke="#e5e7eb"
+              strokeWidth="1"
+            />
+            <line
+              x1={padX}
+              y1={svgH / 2}
+              x2={svgW - padX}
+              y2={svgH / 2}
+              stroke="#f1f5f9"
+              strokeWidth="1"
+            />
             <polyline
               fill="none"
               stroke="#93c5fd"
@@ -95,67 +125,69 @@ export default function AdminAnalyticsPage() {
             />
           </svg>
 
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: "11px", color: "#7a7a7a", marginTop: "4px" }}>
+          <div className="mt-1 flex justify-between text-[11px] text-[#7a7a7a]">
             {ANALYTICS_SERIES.map((pt) => (
               <span key={pt.label}>{pt.label}</span>
             ))}
           </div>
-        </div>
+        </Card>
 
-        <div className="zg-card">
-          <div style={{ fontSize: "13px", fontWeight: 600, marginBottom: "12px" }}>
+        <Card>
+          <div className="mb-3 text-[13px] font-semibold text-[#101010]">
             Total sales breakdown
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "13px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span style={{ color: "#2563eb" }}>Gross sales</span>
-              <span>AED 12,658.00</span>
+          <div className="flex flex-col gap-2.5 text-[13px]">
+            <div className="flex justify-between">
+              <span className="text-[#2563eb]">Gross sales</span>
+              <span className="tabular-nums">AED 12,658.00</span>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span style={{ color: "#2563eb" }}>Discounts</span>
-              <span>-AED 742.00</span>
+            <div className="flex justify-between">
+              <span className="text-[#2563eb]">Discounts</span>
+              <span className="tabular-nums">-AED 742.00</span>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span style={{ color: "#2563eb" }}>Net sales</span>
-              <span>AED 11,916.00</span>
+            <div className="flex justify-between">
+              <span className="text-[#2563eb]">Net sales</span>
+              <span className="tabular-nums">AED 11,916.00</span>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span style={{ color: "#2563eb" }}>Shipping charges (UAE)</span>
-              <span>AED 578.00</span>
+            <div className="flex justify-between">
+              <span className="text-[#2563eb]">Shipping charges (UAE)</span>
+              <span className="tabular-nums">AED 578.00</span>
             </div>
-            <div style={{ borderTop: "1px solid rgba(0,0,0,0.08)", paddingTop: "10px", display: "flex", justifyContent: "space-between", fontWeight: 600 }}>
+            <div className="flex justify-between border-t border-black/8 pt-2.5 font-semibold">
               <span>Total sales</span>
-              <span>AED 12,494.00</span>
+              <span className="tabular-nums">AED 12,494.00</span>
             </div>
           </div>
-        </div>
+        </Card>
       </div>
 
-      <div className="zg-table-card">
-        <div className="zg-table-toolbar">
-          <strong style={{ fontSize: "13.5px" }}>Total sales by product</strong>
-        </div>
-        <div className="zg-table-scroll">
-          <table className="zg-table">
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th>Units sold</th>
-                <th>Gross revenue</th>
-              </tr>
-            </thead>
-            <tbody>
-              {PRODUCT_SALES_BREAKDOWN.map((row) => (
-                <tr key={row.slug}>
-                  <td style={{ fontWeight: 500 }}>{row.name}</td>
-                  <td>{row.units}</td>
-                  <td style={{ fontWeight: 500 }}>AED {row.revenueAed.toLocaleString()}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+      <TableCard>
+        <TableToolbar>
+          <strong className="text-[13.5px] font-semibold text-[#101010]">
+            Total sales by product
+          </strong>
+        </TableToolbar>
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead>Product</TableHead>
+              <TableHead>Units sold</TableHead>
+              <TableHead align="right">Gross revenue</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {PRODUCT_SALES_BREAKDOWN.map((row) => (
+              <TableRow key={row.slug}>
+                <TableCell className="font-medium">{row.name}</TableCell>
+                <TableCell numeric>{row.units}</TableCell>
+                <TableCell align="right" numeric className="font-medium">
+                  AED {row.revenueAed.toLocaleString()}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableCard>
+    </PageLayout>
   );
 }

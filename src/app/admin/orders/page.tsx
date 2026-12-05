@@ -1,7 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { OrdersIcon } from "@/components/admin/AdminIcons";
+import {
+  Badge,
+  Button,
+  Modal,
+  OrdersIcon,
+  PageLayout,
+  SearchIcon,
+  Table,
+  TableBody,
+  TableCard,
+  TableCell,
+  TableEmpty,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableTab,
+  TableToolbar,
+  Input,
+} from "@polaris-frame/ui";
 import {
   AdminOrder,
   INITIAL_ADMIN_ORDERS,
@@ -62,192 +80,182 @@ export default function AdminOrdersPage() {
   }
 
   return (
-    <div>
-      <div className="zg-admin-page-header">
-        <div className="zg-admin-page-title-wrap">
-          <OrdersIcon size={18} />
-          <h1 className="zg-admin-page-title">Orders</h1>
-        </div>
-        <div className="zg-admin-actions-row">
-          <button
-            type="button"
-            className="zg-btn zg-btn--secondary"
-            onClick={() => {
-              const csv = [
-                "Order,Date,Customer,Emirate,Total AED,Payment,Fulfillment",
-                ...orders.map(
-                  (o) =>
-                    `${o.id},"${o.date}","${o.customer}","${o.emirate}",${o.totalAed},${o.paymentStatus},${o.fulfillmentStatus}`
-                ),
-              ].join("\n");
-              const blob = new Blob([csv], { type: "text/csv" });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement("a");
-              a.href = url;
-              a.download = "eeras-orders.csv";
-              a.click();
-              URL.revokeObjectURL(url);
-            }}
+    <PageLayout
+      icon={<OrdersIcon size={18} />}
+      title="Orders"
+      actions={
+        <Button
+          variant="secondary"
+          onClick={() => {
+            const csv = [
+              "Order,Date,Customer,Emirate,Total AED,Payment,Fulfillment",
+              ...orders.map(
+                (o) =>
+                  `${o.id},"${o.date}","${o.customer}","${o.emirate}",${o.totalAed},${o.paymentStatus},${o.fulfillmentStatus}`
+              ),
+            ].join("\n");
+            const blob = new Blob([csv], { type: "text/csv" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "eeras-orders.csv";
+            a.click();
+            URL.revokeObjectURL(url);
+          }}
+        >
+          Export
+        </Button>
+      }
+    >
+      <TableCard>
+        <TableToolbar>
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            role="tablist"
+            aria-label="Order filters"
           >
-            Export
-          </button>
-        </div>
-      </div>
-
-      <div className="zg-table-card">
-        <div className="zg-table-toolbar">
-          <div className="zg-tab-row" role="tablist" aria-label="Order filters">
             {(["All", "Unfulfilled", "In transit", "Fulfilled"] as OrderFilter[]).map(
               (item) => (
-                <button
+                <TableTab
                   key={item}
-                  type="button"
                   role="tab"
                   aria-selected={tab === item}
-                  className={`zg-tab-pill${tab === item ? " is-active" : ""}`}
+                  active={tab === item}
                   onClick={() => setTab(item)}
                 >
                   {item}
-                </button>
+                </TableTab>
               )
             )}
           </div>
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search orders or emirate..."
-            className="zg-filter-input"
-            aria-label="Search orders"
-          />
-        </div>
+          <div className="w-full max-w-[260px]">
+            <Input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search orders or emirate..."
+              aria-label="Search orders"
+              prefix={<SearchIcon size={14} />}
+            />
+          </div>
+        </TableToolbar>
 
-        <div className="zg-table-scroll">
-          <table className="zg-table">
-            <thead>
-              <tr>
-                <th>Order</th>
-                <th>Date</th>
-                <th>Customer</th>
-                <th>Channel</th>
-                <th>Total</th>
-                <th>Payment</th>
-                <th>Fulfillment</th>
-                <th>Items</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {visibleOrders.map((order) => (
-                <tr key={order.id}>
-                  <td style={{ fontWeight: 600 }}>{order.id}</td>
-                  <td style={{ color: "#616161" }}>{order.date}</td>
-                  <td>
-                    <div style={{ fontWeight: 500 }}>{order.customer}</div>
-                    <div style={{ fontSize: "11.5px", color: "#616161" }}>
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead>Order</TableHead>
+              <TableHead>Date</TableHead>
+              <TableHead>Customer</TableHead>
+              <TableHead>Channel</TableHead>
+              <TableHead>Total</TableHead>
+              <TableHead>Payment</TableHead>
+              <TableHead>Fulfillment</TableHead>
+              <TableHead>Items</TableHead>
+              <TableHead align="right" />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {visibleOrders.length === 0 ? (
+              <TableEmpty colSpan={9} title="No matching orders" />
+            ) : (
+              visibleOrders.map((order) => (
+                <TableRow key={order.id}>
+                  <TableCell className="font-semibold">{order.id}</TableCell>
+                  <TableCell muted>{order.date}</TableCell>
+                  <TableCell>
+                    <div className="font-medium text-[#101010]">
+                      {order.customer}
+                    </div>
+                    <div className="text-[11.5px] text-[#616161]">
                       {order.emirate}, UAE
                     </div>
-                  </td>
-                  <td>{order.channel}</td>
-                  <td style={{ fontWeight: 500 }}>AED {order.totalAed}</td>
-                  <td>
-                    <span
-                      className={`zg-badge ${
-                        order.paymentStatus === "Paid"
-                          ? "zg-badge--success"
-                          : "zg-badge--warning"
-                      }`}
+                  </TableCell>
+                  <TableCell>{order.channel}</TableCell>
+                  <TableCell numeric className="font-medium">
+                    AED {order.totalAed}
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      tone={
+                        order.paymentStatus === "Paid" ? "success" : "warning"
+                      }
                     >
                       {order.paymentStatus}
-                    </span>
-                  </td>
-                  <td>
-                    <span
-                      className={`zg-badge ${
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      tone={
                         order.fulfillmentStatus === "Fulfilled"
-                          ? "zg-badge--success"
+                          ? "success"
                           : order.fulfillmentStatus === "In transit"
-                            ? "zg-badge--info"
-                            : "zg-badge--warning"
-                      }`}
+                            ? "info"
+                            : "warning"
+                      }
                     >
                       {order.fulfillmentStatus}
-                    </span>
-                  </td>
-                  <td>{order.itemCount} items</td>
-                  <td>
-                    <button
-                      type="button"
-                      className="zg-btn zg-btn--secondary"
-                      style={{ height: "26px", fontSize: "12px" }}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{order.itemCount} items</TableCell>
+                  <TableCell align="right">
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       onClick={() => setSelectedOrder(order)}
                     >
                       Details
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </TableCard>
 
-      {selectedOrder ? (
-        <div
-          className="zg-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Order ${selectedOrder.id}`}
-          onClick={() => setSelectedOrder(null)}
-        >
-          <div
-            className="zg-modal-panel"
-            style={{ padding: "18px" }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-              <h2 style={{ margin: 0, fontSize: "16px" }}>
-                Order {selectedOrder.id}
-              </h2>
-              <button
-                type="button"
-                className="zg-btn zg-btn--subtle"
-                onClick={() => setSelectedOrder(null)}
+      <Modal
+        open={Boolean(selectedOrder)}
+        onClose={() => setSelectedOrder(null)}
+        title={selectedOrder ? `Order ${selectedOrder.id}` : undefined}
+        ariaLabel={selectedOrder ? `Order ${selectedOrder.id}` : "Order details"}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setSelectedOrder(null)}>
+              Close
+            </Button>
+            {selectedOrder && selectedOrder.fulfillmentStatus !== "Fulfilled" ? (
+              <Button
+                variant="primary"
+                onClick={() => markFulfilled(selectedOrder.id)}
               >
-                Close
-              </button>
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: "8px", fontSize: "13px" }}>
-              <div>
-                <strong>Customer:</strong> {selectedOrder.customer} ({selectedOrder.email})
-              </div>
-              <div>
-                <strong>Delivery:</strong> {selectedOrder.emirate}, UAE
-              </div>
-              <div>
-                <strong>Items:</strong> {selectedOrder.itemsSummary}
-              </div>
-              <div>
-                <strong>Total:</strong> AED {selectedOrder.totalAed} ({selectedOrder.paymentStatus})
-              </div>
-              <div>
-                <strong>Fulfillment:</strong> {selectedOrder.fulfillmentStatus}
-              </div>
-            </div>
-            {selectedOrder.fulfillmentStatus !== "Fulfilled" ? (
-              <div style={{ marginTop: "16px", display: "flex", justifyContent: "flex-end" }}>
-                <button
-                  type="button"
-                  className="zg-btn zg-btn--primary"
-                  onClick={() => markFulfilled(selectedOrder.id)}
-                >
-                  Mark as fulfilled
-                </button>
-              </div>
+                Mark as fulfilled
+              </Button>
             ) : null}
+          </>
+        }
+      >
+        {selectedOrder ? (
+          <div className="flex flex-col gap-2 text-[13px] text-[#101010]">
+            <div>
+              <strong>Customer:</strong> {selectedOrder.customer} (
+              {selectedOrder.email})
+            </div>
+            <div>
+              <strong>Delivery:</strong> {selectedOrder.emirate}, UAE
+            </div>
+            <div>
+              <strong>Items:</strong> {selectedOrder.itemsSummary}
+            </div>
+            <div>
+              <strong>Total:</strong> AED {selectedOrder.totalAed} (
+              {selectedOrder.paymentStatus})
+            </div>
+            <div>
+              <strong>Fulfillment:</strong> {selectedOrder.fulfillmentStatus}
+            </div>
           </div>
-        </div>
-      ) : null}
-    </div>
+        ) : null}
+      </Modal>
+    </PageLayout>
   );
 }

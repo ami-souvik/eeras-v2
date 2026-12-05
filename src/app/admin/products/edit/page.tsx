@@ -2,6 +2,7 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import { PageSkeleton } from "@polaris-frame/ui";
 import { ProductForm } from "@/components/admin/ProductForm";
 
 function EditProductContent() {
@@ -12,13 +13,7 @@ function EditProductContent() {
 
 export default function AdminEditProductPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="zg-card" style={{ padding: "24px", color: "#616161" }}>
-          Loading product...
-        </div>
-      }
-    >
+    <Suspense fallback={<PageSkeleton cards={2} />}>
       <EditProductContent />
     </Suspense>
   );

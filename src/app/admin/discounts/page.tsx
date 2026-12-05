@@ -1,7 +1,22 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { DiscountsIcon } from "@/components/admin/AdminIcons";
+import {
+  Badge,
+  Button,
+  DiscountsIcon,
+  Field,
+  Input,
+  Modal,
+  PageLayout,
+  Table,
+  TableBody,
+  TableCard,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@polaris-frame/ui";
 import {
   AdminDiscount,
   INITIAL_ADMIN_DISCOUNTS,
@@ -44,121 +59,100 @@ export default function AdminDiscountsPage() {
   }
 
   return (
-    <div>
-      <div className="zg-admin-page-header">
-        <div className="zg-admin-page-title-wrap">
-          <DiscountsIcon size={18} />
-          <h1 className="zg-admin-page-title">Discounts</h1>
-        </div>
-        <div className="zg-admin-actions-row">
-          <button
-            type="button"
-            className="zg-btn zg-btn--primary"
-            onClick={() => setModalOpen(true)}
-          >
-            + Create discount
-          </button>
-        </div>
-      </div>
-
-      <div className="zg-table-card">
-        <div className="zg-table-scroll">
-          <table className="zg-table">
-            <thead>
-              <tr>
-                <th>Code</th>
-                <th>Details</th>
-                <th>Type</th>
-                <th>Uses</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {discounts.map((d) => (
-                <tr key={d.code}>
-                  <td style={{ fontWeight: 600 }}>{d.code}</td>
-                  <td>
-                    <div style={{ fontWeight: 500 }}>{d.title}</div>
-                    <div style={{ fontSize: "11.5px", color: "#616161" }}>
-                      {d.valueLabel}
-                    </div>
-                  </td>
-                  <td>{d.type}</td>
-                  <td>{d.uses} used</td>
-                  <td>
-                    <button
-                      type="button"
-                      onClick={() => toggleStatus(d.code)}
-                      className={`zg-badge ${
+    <PageLayout
+      icon={<DiscountsIcon size={18} />}
+      title="Discounts"
+      actions={
+        <Button variant="primary" onClick={() => setModalOpen(true)}>
+          + Create discount
+        </Button>
+      }
+    >
+      <TableCard>
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead>Code</TableHead>
+              <TableHead>Details</TableHead>
+              <TableHead>Type</TableHead>
+              <TableHead>Uses</TableHead>
+              <TableHead>Status</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {discounts.map((d) => (
+              <TableRow key={d.code}>
+                <TableCell className="font-semibold">{d.code}</TableCell>
+                <TableCell>
+                  <div className="font-medium text-[#101010]">{d.title}</div>
+                  <div className="text-[11.5px] text-[#616161]">
+                    {d.valueLabel}
+                  </div>
+                </TableCell>
+                <TableCell>{d.type}</TableCell>
+                <TableCell>{d.uses} used</TableCell>
+                <TableCell>
+                  <button
+                    type="button"
+                    onClick={() => toggleStatus(d.code)}
+                    className="cursor-pointer border-0 bg-transparent p-0"
+                    title="Click to toggle status"
+                  >
+                    <Badge
+                      tone={
                         d.status === "Active"
-                          ? "zg-badge--success"
+                          ? "success"
                           : d.status === "Scheduled"
-                            ? "zg-badge--info"
-                            : "zg-badge--neutral"
-                      }`}
-                      style={{ border: 0, cursor: "pointer" }}
+                            ? "info"
+                            : "neutral"
+                      }
                     >
                       {d.status}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                    </Badge>
+                  </button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableCard>
 
-      {modalOpen ? (
-        <div
-          className="zg-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Create discount"
-          onClick={() => setModalOpen(false)}
-        >
-          <form
-            className="zg-modal-panel"
-            style={{ padding: "18px", display: "flex", flexDirection: "column", gap: "12px" }}
-            onSubmit={handleCreate}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h2 style={{ margin: 0, fontSize: "16px" }}>Create discount</h2>
-              <button
-                type="button"
-                className="zg-btn zg-btn--subtle"
-                onClick={() => setModalOpen(false)}
-              >
-                Cancel
-              </button>
-            </div>
-            <label style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
-              <span style={{ fontWeight: 500 }}>Discount code</span>
-              <input
-                required
-                type="text"
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                placeholder="e.g. NILA20"
-                className="zg-filter-input"
-              />
-            </label>
-            <label style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
-              <span style={{ fontWeight: 500 }}>Discount summary</span>
-              <input
-                required
-                type="text"
-                value={valueLabel}
-                onChange={(e) => setValueLabel(e.target.value)}
-                className="zg-filter-input"
-              />
-            </label>
-            <button type="submit" className="zg-btn zg-btn--primary" style={{ alignSelf: "flex-end" }}>
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="Create discount"
+        ariaLabel="Create discount"
+      >
+        <form onSubmit={handleCreate} className="flex flex-col gap-3">
+          <Field label="Discount code" htmlFor="discount-code" required>
+            <Input
+              id="discount-code"
+              required
+              type="text"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder="e.g. NILA20"
+            />
+          </Field>
+          <Field label="Discount summary" htmlFor="discount-summary" required>
+            <Input
+              id="discount-summary"
+              required
+              type="text"
+              value={valueLabel}
+              onChange={(e) => setValueLabel(e.target.value)}
+            />
+          </Field>
+          <div className="mt-2 flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="primary">
               Save discount
-            </button>
-          </form>
-        </div>
-      ) : null}
-    </div>
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </PageLayout>
   );
 }

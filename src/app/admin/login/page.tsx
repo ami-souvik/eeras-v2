@@ -3,7 +3,13 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { signIn } from "@/lib/auth-client";
-import { ShopifyBagIcon } from "@/components/admin/AdminIcons";
+import {
+  AuthShell,
+  Button,
+  Field,
+  Input,
+  ShopifyBagIcon,
+} from "@polaris-frame/ui";
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState("");
@@ -30,7 +36,9 @@ export default function AdminLoginPage() {
       const meRes = await fetch("/api/admin/me", { cache: "no-store" });
       const me = await meRes.json();
       if (!me?.authenticated) {
-        setError("Session cookie was not stored. Check BETTER_AUTH_URL in .env.local.");
+        setError(
+          "Session cookie was not stored. Check BETTER_AUTH_URL in .env.local."
+        );
         setLoading(false);
         return;
       }
@@ -52,106 +60,65 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        width: "100%",
-        backgroundColor: "#0a0a0a",
-        backgroundImage:
-          "radial-gradient(360px 240px at 14% 95%, rgba(44, 114, 44, 0.34), transparent 74%)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "20px",
-        fontFamily:
-          '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-      }}
-    >
-      <div
-        style={{
-          width: "100%",
-          maxWidth: "420px",
-          background: "#ffffff",
-          borderRadius: "20px",
-          boxShadow:
-            "0 20px 50px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08)",
-          padding: "28px",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontWeight: 600, fontSize: "15px", color: "#101010" }}>
-            <ShopifyBagIcon size={22} />
-            <span>Eeras Admin</span>
-          </div>
-          <Link
-            href="/"
-            style={{ fontSize: "12.5px", color: "#616161", textDecoration: "none" }}
-          >
-            Storefront ↗
-          </Link>
-        </div>
-
-        <h1 style={{ margin: "0 0 6px", fontSize: "20px", fontWeight: 600, color: "#101010" }}>
-          Log in
-        </h1>
-        <p style={{ margin: "0 0 20px", fontSize: "13px", color: "#616161" }}>
-          Continue to Eeras store administration
-        </p>
-
-        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-          <div>
-            <label htmlFor="admin-email" className="zg-field-label">
-              Email
-            </label>
-            <input
-              id="admin-email"
-              required
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@eeras.com"
-              className="zg-input"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="admin-password" className="zg-field-label">
-              Password
-            </label>
-            <input
-              id="admin-password"
-              required
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="zg-input"
-            />
-          </div>
-
-          {error ? (
-            <p style={{ margin: 0, fontSize: "12.5px", color: "#b91c1c" }}>
-              {error}
-            </p>
-          ) : null}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="zg-btn zg-btn--primary"
-            style={{ height: "36px", width: "100%", marginTop: "4px" }}
-          >
-            {loading ? "Signing in..." : "Continue to Admin"}
-          </button>
-        </form>
-
-        <div style={{ marginTop: "18px", paddingTop: "14px", borderTop: "1px solid rgba(0,0,0,0.08)", display: "flex", justifyContent: "space-between", fontSize: "12px", color: "#616161" }}>
+    <AuthShell
+      brand={
+        <>
+          <ShopifyBagIcon size={22} />
+          <span>Eeras Admin</span>
+        </>
+      }
+      headerAction={
+        <Link href="/" className="text-[#616161] no-underline hover:text-[#101010]">
+          Storefront ↗
+        </Link>
+      }
+      title="Log in"
+      subtitle="Continue to Eeras store administration"
+      footer={
+        <>
           <span>Protected by Better Auth</span>
-          <Link href="/login" style={{ color: "#101010", textDecoration: "underline" }}>
+          <Link href="/login" className="text-[#101010] underline">
             Customer login
           </Link>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
+        <Field label="Email" htmlFor="admin-email">
+          <Input
+            id="admin-email"
+            required
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="admin@eeras.com"
+          />
+        </Field>
+
+        <Field label="Password" htmlFor="admin-password">
+          <Input
+            id="admin-password"
+            required
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••••"
+          />
+        </Field>
+
+        {error ? (
+          <p className="m-0 text-[12.5px] text-[#b91c1c]">{error}</p>
+        ) : null}
+
+        <Button
+          type="submit"
+          variant="primary"
+          disabled={loading}
+          className="mt-1 h-9 w-full"
+        >
+          {loading ? "Signing in..." : "Continue to Admin"}
+        </Button>
+      </form>
+    </AuthShell>
   );
 }

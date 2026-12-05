@@ -2,9 +2,22 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
-import { ProductsIcon, SearchIcon } from "@/components/admin/AdminIcons";
-import { DeleteConfirmModal } from "@/components/admin/DeleteConfirmModal";
+import { FormEvent, useEffect, useState } from "react";
+import {
+  Button,
+  buttonClasses,
+  Card,
+  DeleteConfirmModal,
+  Field,
+  Input,
+  MediaDropzone,
+  PageSkeleton,
+  ProductsIcon,
+  SearchablePicklist,
+  Select,
+  StatusPill,
+  Switch,
+} from "@polaris-frame/ui";
 import { VariantsSection } from "@/components/admin/VariantsSection";
 import { ADMIN_COLLECTIONS_STORAGE_KEY } from "@/components/admin/CollectionForm";
 import { uploadImagesToSupabase } from "@/lib/upload-image";
@@ -26,7 +39,6 @@ interface ProductFormProps {
 
 export function ProductForm({ mode, skuParam }: ProductFormProps) {
   const router = useRouter();
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [loaded, setLoaded] = useState(mode === "create");
   const [notFound, setNotFound] = useState(false);
@@ -39,7 +51,6 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
   const [description, setDescription] = useState("");
   const [showHtml, setShowHtml] = useState(false);
   const [mediaUrls, setMediaUrls] = useState<string[]>([]);
-  const [isUploadingMedia, setIsUploadingMedia] = useState(false);
   const [mediaUploadError, setMediaUploadError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [category, setCategory] = useState("");
@@ -97,9 +108,6 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
     INITIAL_ADMIN_COLLECTIONS
   );
   const [selectedCollectionSlugs, setSelectedCollectionSlugs] = useState<string[]>([]);
-  const [collectionSearch, setCollectionSearch] = useState("");
-  const [collectionDropdownOpen, setCollectionDropdownOpen] = useState(false);
-  const collectionPickerRef = useRef<HTMLDivElement | null>(null);
   const [tagsInput, setTagsInput] = useState("");
   const [addingTag, setAddingTag] = useState(false);
   const [themeTemplate, setThemeTemplate] = useState("Default product");
@@ -144,19 +152,6 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
       );
     }
   }, [mode, loaded, seoHandle, availableCollections]);
-
-  useEffect(() => {
-    function handleOutsideClick(e: MouseEvent) {
-      if (
-        collectionPickerRef.current &&
-        !collectionPickerRef.current.contains(e.target as Node)
-      ) {
-        setCollectionDropdownOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
-  }, []);
 
   useEffect(() => {
     if (mode !== "edit") return;
@@ -246,12 +241,12 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
           prev.length > 0
             ? prev
             : availableCollections
-                .filter(
-                  (c) =>
-                    parts.includes(c.slug.toLowerCase()) ||
-                    parts.includes(c.title.toLowerCase())
-                )
-                .map((c) => c.slug)
+              .filter(
+                (c) =>
+                  parts.includes(c.slug.toLowerCase()) ||
+                  parts.includes(c.title.toLowerCase())
+              )
+              .map((c) => c.slug)
         );
       }
       if (match.tags) {
@@ -292,24 +287,16 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
       ? ((profit / numericPrice) * 100).toFixed(1)
       : null;
 
-  async function handleFileUpload(e: ChangeEvent<HTMLInputElement>) {
-    const files = e.target.files;
-    if (!files || !files.length) return;
+  async function handleMediaUpload(files: File[]) {
     setMediaUploadError(null);
-    setIsUploadingMedia(true);
-    try {
-      const { urls, error } = await uploadImagesToSupabase(files, "products");
-      if (error) {
-        setMediaUploadError(error);
-      } else if (urls.length > 0) {
-        setMediaUrls((prev) => [...prev, ...urls]);
-      }
-    } catch {
-      setMediaUploadError("Upload failed. Please try again.");
-    } finally {
-      setIsUploadingMedia(false);
-      e.target.value = "";
+    const dt = new DataTransfer();
+    files.forEach((f) => dt.items.add(f));
+    const { urls, error } = await uploadImagesToSupabase(dt.files, "products");
+    if (error) {
+      setMediaUploadError(error);
+      return [];
     }
+    return urls;
   }
 
   function handleGenerateCopy() {
@@ -483,160 +470,152 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
   }
 
   if (!loaded) {
-    return (
-      <div className="zg-card" style={{ padding: "24px", color: "#616161" }}>
-        Loading product...
-      </div>
-    );
+    return <PageSkeleton cards={2} />;
   }
 
   if (mode === "edit" && notFound) {
     return (
-      <div className="zg-card" style={{ padding: "28px" }}>
-        <h1 className="zg-admin-page-title" style={{ marginBottom: "8px" }}>
+      <Card className="p-7">
+        <h1 className="m-0 mb-2 text-lg font-semibold text-[#101010]">
           Product not found
         </h1>
-        <p style={{ margin: "0 0 16px", color: "#616161" }}>
-          No product matched SKU <code>{skuParam || "(empty)"}</code>.
+        <p className="m-0 mb-4 text-[13px] text-[#616161]">
+          No product matched SKU{" "}
+          <code className="rounded bg-[#f2f2f2] px-1.5 py-0.5">
+            {skuParam || "(empty)"}
+          </code>
+          .
         </p>
-        <Link href="/admin/products" className="zg-btn zg-btn--primary">
+        <Link
+          href="/admin/products"
+          className={buttonClasses({ variant: "primary" })}
+        >
           Back to Products
         </Link>
-      </div>
+      </Card>
     );
   }
 
   return (
-    <form onSubmit={handleSave}>
-      {/* Breadcrumb & Header */}
-      <div className="zg-product-breadcrumb">
+    <form onSubmit={handleSave} className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-[#616161]">
         <Link
           href="/admin/products"
-          className="zg-circle-back-btn"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-black/15 bg-white text-[#101010] no-underline hover:bg-[#f7f7f7]"
           aria-label="Back to Products"
         >
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M10 3.5L5.5 8L10 12.5" />
-          </svg>
+          ←
         </Link>
         <ProductsIcon size={15} />
         <Link
           href="/admin/products"
-          style={{ color: "#616161", textDecoration: "none" }}
+          className="text-[#616161] no-underline hover:text-[#101010]"
         >
           Products
         </Link>
         <span>/</span>
-        <span>{mode === "edit" ? "Edit product" : "Add product"}</span>
+        <span className="font-medium text-[#101010]">
+          {mode === "edit" ? "Edit product" : "Add product"}
+        </span>
       </div>
 
-      <div className="zg-product-form-header">
-        <div style={{ display: "inline-flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-          <h1 className="zg-admin-page-title" style={{ fontSize: "20px" }}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex flex-wrap items-center gap-2.5">
+          <h1 className="m-0 text-xl font-semibold text-[#101010]">
             {mode === "edit" ? title || "Edit product" : "Add product"}
           </h1>
-          {mode === "edit" && sku ? (
-            <span className="zg-status-pill">SKU: {sku}</span>
-          ) : null}
+          {mode === "edit" && sku ? <StatusPill>SKU: {sku}</StatusPill> : null}
         </div>
-        <div className="zg-admin-actions-row">
+        <div className="flex flex-wrap items-center gap-2">
           {mode === "edit" ? (
-            <button
-              type="button"
-              className="zg-btn zg-btn--secondary"
-              style={{ color: "#b91c1c" }}
+            <Button
+              variant="danger-soft"
               onClick={() => setDeleteModalOpen(true)}
             >
               Delete
-            </button>
+            </Button>
           ) : null}
-          <Link href="/admin/products" className="zg-btn zg-btn--secondary">
+          <Link
+            href="/admin/products"
+            className={buttonClasses({ variant: "secondary" })}
+          >
             Discard
           </Link>
-          <button type="submit" className="zg-btn zg-btn--primary">
+          <Button type="submit" variant="primary">
             Save
-          </button>
+          </Button>
         </div>
       </div>
 
-      <div className="zg-product-form-grid">
-        {/* Left Main Form Column */}
-        <div className="zg-product-form-col">
-          {/* 1. Product details card */}
-          <section className="zg-card" aria-label="Product details">
-            <div style={{ marginBottom: "14px" }}>
-              <label htmlFor="product-title" className="zg-field-label">
-                Title
-              </label>
-              <input
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
+        <div className="flex flex-col gap-4">
+          <Card className="space-y-3.5" aria-label="Product details">
+            <Field label="Title" htmlFor="product-title" required>
+              <Input
                 id="product-title"
                 type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Short sleeve t-shirt"
-                className="zg-input"
               />
-            </div>
+            </Field>
 
-            <div style={{ marginBottom: "14px" }}>
-              <label htmlFor="product-description" className="zg-field-label">
-                Description
-              </label>
-              <div className="zg-rte-box">
-                <div className="zg-rte-toolbar">
-                  <div className="zg-rte-tools">
-                    <button
-                      type="button"
-                      className="zg-rte-btn"
+            <Field label="Description" htmlFor="product-description">
+              <div className="overflow-hidden rounded-lg border border-black/15 bg-white">
+                <div className="flex items-center justify-between gap-2 border-b border-black/8 bg-[#fafafa] px-2.5 py-1.5">
+                  <div className="flex flex-wrap items-center gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       title="Generate text"
                       onClick={handleGenerateCopy}
                     >
                       ✨ Generate
-                    </button>
-                    <span className="zg-rte-btn" style={{ color: "#616161" }}>
+                    </Button>
+                    <span className="px-2 text-xs text-[#616161]">
                       Paragraph ▾
                     </span>
-                    <button
-                      type="button"
-                      className="zg-rte-btn"
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       aria-label="Bold"
                       onClick={() => wrapFormatting("b")}
-                      style={{ fontWeight: 700 }}
+                      className="font-bold"
                     >
                       B
-                    </button>
-                    <button
-                      type="button"
-                      className="zg-rte-btn"
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       aria-label="Italic"
                       onClick={() => wrapFormatting("i")}
-                      style={{ fontStyle: "italic" }}
+                      className="italic"
                     >
                       I
-                    </button>
-                    <button
-                      type="button"
-                      className="zg-rte-btn"
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       aria-label="Underline"
                       onClick={() => wrapFormatting("u")}
-                      style={{ textDecoration: "underline" }}
+                      className="underline"
                     >
                       U
-                    </button>
+                    </Button>
                   </div>
-                  <button
-                    type="button"
-                    className={`zg-rte-btn${showHtml ? " is-active" : ""}`}
+                  <Button
+                    variant={showHtml ? "subtle" : "ghost"}
+                    size="sm"
                     aria-label="Show HTML"
                     onClick={() => setShowHtml((prev) => !prev)}
                   >
                     &lt;/&gt;
-                  </button>
+                  </Button>
                 </div>
                 <textarea
                   id="product-description"
-                  className="zg-rte-textarea"
+                  className="min-h-[126px] w-full resize-y border-0 bg-white p-3 text-[13px] leading-5 text-[#101010] outline-none"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder={
@@ -646,103 +625,32 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
                   }
                 />
               </div>
-            </div>
+            </Field>
 
-            <div style={{ marginBottom: "14px" }}>
-              <span className="zg-field-label">Media</span>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*,video/*"
-                multiple
-                hidden
-                onChange={handleFileUpload}
+            <Field label="Media">
+              <MediaDropzone
+                urls={mediaUrls}
+                onChange={setMediaUrls}
+                onUpload={handleMediaUpload}
+                uploadLabel="Upload new"
+                hint="Accepts images up to 5 MB (stored in Supabase Storage)"
               />
-
-              {mediaUrls.length > 0 ? (
-                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "10px" }}>
-                  {mediaUrls.map((url, idx) => (
-                    <div key={`${url}-${idx}`} style={{ position: "relative" }}>
-                      <img
-                        src={url}
-                        alt={`Product media ${idx + 1}`}
-                        style={{
-                          width: "76px",
-                          height: "90px",
-                          objectFit: "cover",
-                          borderRadius: "10px",
-                          border: "1px solid rgba(0,0,0,0.1)",
-                        }}
-                      />
-                      <button
-                        type="button"
-                        aria-label={`Remove media ${idx + 1}`}
-                        onClick={() =>
-                          setMediaUrls((prev) => prev.filter((_, i) => i !== idx))
-                        }
-                        style={{
-                          position: "absolute",
-                          top: "4px",
-                          right: "4px",
-                          width: "18px",
-                          height: "18px",
-                          borderRadius: "9999px",
-                          border: 0,
-                          background: "rgba(0,0,0,0.7)",
-                          color: "#fff",
-                          fontSize: "11px",
-                          lineHeight: "18px",
-                          cursor: "pointer",
-                          padding: 0,
-                        }}
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-
-              <div className="zg-media-dropzone">
-                <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", flexWrap: "wrap", justifyContent: "center" }}>
-                  <button
-                    type="button"
-                    className="zg-btn zg-btn--subtle"
-                    disabled={isUploadingMedia}
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    {isUploadingMedia ? "Uploading..." : "Upload new"}
-                  </button>
-                  <button
-                    type="button"
-                    className="zg-btn zg-btn--secondary"
-                    onClick={() => setPickerOpen((prev) => !prev)}
-                  >
-                    Select existing
-                  </button>
-                </div>
-                <span className="zg-helper-text" style={{ margin: 0 }}>
-                  Accepts images up to 5 MB (stored in Supabase Storage)
+              {mediaUploadError ? (
+                <span className="text-xs text-[#b91c1c]">
+                  {mediaUploadError}
                 </span>
-                {mediaUploadError ? (
-                  <span style={{ fontSize: "12px", color: "#b91c1c" }}>
-                    {mediaUploadError}
-                  </span>
-                ) : null}
-              </div>
-
-              {pickerOpen ? (
-                <div
-                  style={{
-                    marginTop: "10px",
-                    padding: "10px",
-                    borderRadius: "10px",
-                    background: "#f7f7f7",
-                    display: "flex",
-                    gap: "8px",
-                    flexWrap: "wrap",
-                  }}
+              ) : null}
+              <div className="pt-1">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setPickerOpen((prev) => !prev)}
                 >
+                  Select existing
+                </Button>
+              </div>
+              {pickerOpen ? (
+                <div className="mt-2 flex flex-wrap gap-2 rounded-lg bg-[#f7f7f7] p-2.5">
                   {PRODUCTS.map((item) => (
                     <button
                       key={item.slug}
@@ -751,37 +659,27 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
                         setMediaUrls((prev) => [...prev, item.primaryImage]);
                         setPickerOpen(false);
                       }}
-                      style={{
-                        border: "1px solid rgba(0,0,0,0.12)",
-                        borderRadius: "8px",
-                        padding: "4px",
-                        background: "#fff",
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "6px",
-                        fontSize: "12px",
-                      }}
+                      className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-black/12 bg-white p-1 pr-2 text-xs text-[#101010] hover:bg-[#f2f2f2]"
                     >
                       <img
                         src={item.primaryImage}
                         alt={item.name}
-                        style={{ width: "28px", height: "34px", objectFit: "cover", borderRadius: "4px" }}
+                        className="h-8 w-7 rounded object-cover"
                       />
                       <span>{item.name}</span>
                     </button>
                   ))}
                 </div>
               ) : null}
-            </div>
+            </Field>
 
-            <div>
-              <label htmlFor="product-category" className="zg-field-label">
-                Category
-              </label>
-              <select
+            <Field
+              label="Category"
+              htmlFor="product-category"
+              hint="Determines tax rates and adds metafields to improve search, filters, and cross-channel sales"
+            >
+              <Select
                 id="product-category"
-                className="zg-select"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
               >
@@ -801,270 +699,224 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
                 <option value="Gift Sets & Bags">
                   Health &amp; Beauty &gt; Cosmetics Bags &amp; Gift Sets
                 </option>
-              </select>
-              <p className="zg-helper-text">
-                Determines tax rates and adds metafields to improve search,
-                filters, and cross-channel sales
-              </p>
-            </div>
-          </section>
+              </Select>
+            </Field>
+          </Card>
 
-          {/* 2. Price card */}
-          <section className="zg-card" aria-label="Price">
-            <h2 style={{ margin: "0 0 12px", fontSize: "14px", fontWeight: 600 }}>
-              Price
-            </h2>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "12px" }}>
-              <div>
-                <label htmlFor="product-price" className="zg-field-label">
-                  Price
-                </label>
-                <div className="zg-input-prefix-wrap">
-                  <span style={{ color: "#616161", fontSize: "12.5px" }}>AED</span>
-                  <input
-                    id="product-price"
+          <Card title="Price" aria-label="Price">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-3">
+              <Field label="Price" htmlFor="product-price">
+                <Input
+                  id="product-price"
+                  prefix="AED"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                />
+              </Field>
+
+              {showCompareAt ? (
+                <Field label="Compare-at price" htmlFor="compare-at-price">
+                  <Input
+                    id="compare-at-price"
+                    prefix="AED"
                     type="number"
                     step="0.01"
                     min="0"
-                    value={price}
-                    onChange={(e) => setPrice(e.target.value)}
+                    value={compareAtPrice}
+                    onChange={(e) => setCompareAtPrice(e.target.value)}
+                    placeholder="0.00"
                   />
-                </div>
-              </div>
-
-              {showCompareAt ? (
-                <div>
-                  <label htmlFor="compare-at-price" className="zg-field-label">
-                    Compare-at price
-                  </label>
-                  <div className="zg-input-prefix-wrap">
-                    <span style={{ color: "#616161", fontSize: "12.5px" }}>AED</span>
-                    <input
-                      id="compare-at-price"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      value={compareAtPrice}
-                      onChange={(e) => setCompareAtPrice(e.target.value)}
-                      placeholder="0.00"
-                    />
-                  </div>
-                </div>
+                </Field>
               ) : null}
 
               {showUnitPrice ? (
-                <div>
-                  <label htmlFor="unit-price" className="zg-field-label">
-                    Unit price measure
-                  </label>
-                  <input
+                <Field label="Unit price measure" htmlFor="unit-price">
+                  <Input
                     id="unit-price"
                     type="text"
-                    className="zg-input"
                     value={unitPriceAmount}
                     onChange={(e) => setUnitPriceAmount(e.target.value)}
                     placeholder="e.g. 200 ml"
                   />
-                </div>
+                </Field>
               ) : null}
             </div>
 
             {showCost ? (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "12px", marginTop: "12px" }}>
-                <div>
-                  <label htmlFor="cost-per-item" className="zg-field-label">
-                    Cost per item
-                  </label>
-                  <div className="zg-input-prefix-wrap">
-                    <span style={{ color: "#616161", fontSize: "12.5px" }}>AED</span>
-                    <input
-                      id="cost-per-item"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      value={costPerItem}
-                      onChange={(e) => setCostPerItem(e.target.value)}
-                      placeholder="0.00"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <span className="zg-field-label">Profit</span>
-                  <div className="zg-input" style={{ display: "flex", alignItems: "center", background: "#f7f7f7" }}>
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <Field label="Cost per item" htmlFor="cost-per-item">
+                  <Input
+                    id="cost-per-item"
+                    prefix="AED"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={costPerItem}
+                    onChange={(e) => setCostPerItem(e.target.value)}
+                    placeholder="0.00"
+                  />
+                </Field>
+                <Field label="Profit">
+                  <div className="flex h-[34px] items-center rounded-lg border border-black/15 bg-[#f7f7f7] px-2.5 text-[13px] tabular-nums text-[#101010]">
                     {profit !== null ? `AED ${profit.toFixed(2)}` : "--"}
                   </div>
-                </div>
-                <div>
-                  <span className="zg-field-label">Margin</span>
-                  <div className="zg-input" style={{ display: "flex", alignItems: "center", background: "#f7f7f7" }}>
+                </Field>
+                <Field label="Margin">
+                  <div className="flex h-[34px] items-center rounded-lg border border-black/15 bg-[#f7f7f7] px-2.5 text-[13px] tabular-nums text-[#101010]">
                     {margin !== null ? `${margin}%` : "--"}
                   </div>
-                </div>
+                </Field>
               </div>
             ) : null}
 
-            <div className="zg-pill-toggle-row">
-              <button
-                type="button"
-                className={`zg-pill-toggle${showCompareAt ? " is-active" : ""}`}
+            <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-black/8 pt-2.5">
+              <Button
+                variant={showCompareAt ? "primary" : "subtle"}
+                size="sm"
                 onClick={() => setShowCompareAt((prev) => !prev)}
               >
                 Compare-at
-              </button>
-              <button
-                type="button"
-                className={`zg-pill-toggle${showUnitPrice ? " is-active" : ""}`}
+              </Button>
+              <Button
+                variant={showUnitPrice ? "primary" : "subtle"}
+                size="sm"
                 onClick={() => setShowUnitPrice((prev) => !prev)}
               >
                 Unit price
-              </button>
-              <button
-                type="button"
-                className={`zg-pill-toggle${chargeTax ? " is-active" : ""}`}
+              </Button>
+              <Button
+                variant={chargeTax ? "primary" : "subtle"}
+                size="sm"
                 onClick={() => setChargeTax((prev) => !prev)}
               >
-                Charge tax <strong>{chargeTax ? "Yes" : "No"}</strong>
-              </button>
-              <button
-                type="button"
-                className={`zg-pill-toggle${showCost ? " is-active" : ""}`}
+                Charge tax: {chargeTax ? "Yes" : "No"}
+              </Button>
+              <Button
+                variant={showCost ? "primary" : "subtle"}
+                size="sm"
                 onClick={() => setShowCost((prev) => !prev)}
               >
                 Cost per item
-              </button>
+              </Button>
             </div>
-          </section>
+          </Card>
 
-          {/* 3. Inventory card */}
-          <section className="zg-card" aria-label="Inventory">
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "12px" }}>
-              <h2 style={{ margin: 0, fontSize: "14px", fontWeight: 600 }}>
-                Inventory
-              </h2>
-              <label style={{ display: "inline-flex", alignItems: "center", gap: "8px", cursor: "pointer", fontSize: "12.5px" }}>
+          <Card
+            title="Inventory"
+            actions={
+              <div className="flex items-center gap-2 text-[12.5px] text-[#303030]">
                 <span>Inventory tracked</span>
-                <input
-                  type="checkbox"
+                <Switch
                   checked={inventoryTracked}
-                  onChange={(e) => setInventoryTracked(e.target.checked)}
-                  style={{ display: "none" }}
+                  onCheckedChange={setInventoryTracked}
+                  ariaLabel="Inventory tracked"
                 />
-                <span
-                  className={`zg-switch${inventoryTracked ? " is-checked" : ""}`}
-                  aria-hidden="true"
-                />
-              </label>
-            </div>
-
+              </div>
+            }
+            aria-label="Inventory"
+          >
             {inventoryTracked ? (
-              <div style={{ border: "1px solid rgba(0,0,0,0.09)", borderRadius: "10px", overflow: "hidden" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", padding: "8px 12px", background: "#fafafa", borderBottom: "1px solid rgba(0,0,0,0.06)", fontSize: "12px", color: "#616161" }}>
-                  <span>Quantity</span>
+              <div className="overflow-hidden rounded-lg border border-black/10">
+                <div className="flex justify-between border-b border-black/8 bg-[#fafafa] px-3 py-2 text-xs text-[#616161]">
+                  <span>Location</span>
                   <span>Quantity</span>
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px" }}>
+                <div className="flex items-center justify-between px-3 py-2.5 text-[13px]">
                   <span>Shop location</span>
-                  <input
-                    type="number"
-                    min="0"
-                    value={quantity}
-                    onChange={(e) => setQuantity(e.target.value)}
-                    aria-label="Shop location quantity available"
-                    className="zg-input"
-                    style={{ width: "110px" }}
-                  />
+                  <div className="w-[110px]">
+                    <Input
+                      type="number"
+                      min="0"
+                      value={quantity}
+                      onChange={(e) => setQuantity(e.target.value)}
+                      aria-label="Shop location quantity available"
+                    />
+                  </div>
                 </div>
               </div>
             ) : null}
 
             {showSku || showBarcode ? (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "12px", marginTop: "12px" }}>
+              <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
                 {showSku ? (
-                  <div>
-                    <label htmlFor="product-sku" className="zg-field-label">
-                      SKU (Stock Keeping Unit)
-                    </label>
-                    <input
+                  <Field
+                    label="SKU (Stock Keeping Unit)"
+                    htmlFor="product-sku"
+                  >
+                    <Input
                       id="product-sku"
                       type="text"
-                      className="zg-input"
                       value={sku}
                       onChange={(e) => setSku(e.target.value)}
                       placeholder="ZG-NILA-01"
                     />
-                  </div>
+                  </Field>
                 ) : null}
                 {showBarcode ? (
-                  <div>
-                    <label htmlFor="product-barcode" className="zg-field-label">
-                      Barcode (ISBN, UPC, GTIN, etc.)
-                    </label>
-                    <input
+                  <Field
+                    label="Barcode (ISBN, UPC, GTIN, etc.)"
+                    htmlFor="product-barcode"
+                  >
+                    <Input
                       id="product-barcode"
                       type="text"
-                      className="zg-input"
                       value={barcode}
                       onChange={(e) => setBarcode(e.target.value)}
                     />
-                  </div>
+                  </Field>
                 ) : null}
               </div>
             ) : null}
 
-            <div className="zg-pill-toggle-row">
-              <button
-                type="button"
-                className={`zg-pill-toggle${showSku ? " is-active" : ""}`}
+            <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-black/8 pt-2.5">
+              <Button
+                variant={showSku ? "primary" : "subtle"}
+                size="sm"
                 onClick={() => setShowSku((prev) => !prev)}
               >
                 SKU
-              </button>
-              <button
-                type="button"
-                className={`zg-pill-toggle${showBarcode ? " is-active" : ""}`}
+              </Button>
+              <Button
+                variant={showBarcode ? "primary" : "subtle"}
+                size="sm"
                 onClick={() => setShowBarcode((prev) => !prev)}
               >
                 Barcodes
-              </button>
-              <button
-                type="button"
-                className={`zg-pill-toggle${sellOutOfStock ? " is-active" : ""}`}
+              </Button>
+              <Button
+                variant={sellOutOfStock ? "primary" : "subtle"}
+                size="sm"
                 onClick={() => setSellOutOfStock((prev) => !prev)}
               >
-                Sell when out of stock <strong>{sellOutOfStock ? "On" : "Off"}</strong>
-              </button>
+                Sell when out of stock: {sellOutOfStock ? "On" : "Off"}
+              </Button>
             </div>
-          </section>
+          </Card>
 
-          {/* 4. Shipping card */}
-          <section className="zg-card" aria-label="Shipping">
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "12px" }}>
-              <h2 style={{ margin: 0, fontSize: "14px", fontWeight: 600 }}>
-                Shipping
-              </h2>
-              <label style={{ display: "inline-flex", alignItems: "center", gap: "8px", cursor: "pointer", fontSize: "12.5px" }}>
+          <Card
+            title="Shipping"
+            actions={
+              <div className="flex items-center gap-2 text-[12.5px] text-[#303030]">
                 <span>Physical product</span>
-                <input
-                  type="checkbox"
+                <Switch
                   checked={physicalProduct}
-                  onChange={(e) => setPhysicalProduct(e.target.checked)}
-                  style={{ display: "none" }}
+                  onCheckedChange={setPhysicalProduct}
+                  ariaLabel="Physical product"
                 />
-                <span
-                  className={`zg-switch${physicalProduct ? " is-checked" : ""}`}
-                  aria-hidden="true"
-                />
-              </label>
-            </div>
-
+              </div>
+            }
+            aria-label="Shipping"
+          >
             {physicalProduct ? (
-              <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                <div className="zg-shipping-row">
-                  <span style={{ fontSize: "13px", color: "#303030" }}>
+              <div className="flex flex-col gap-3">
+                <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[165px_minmax(0,1fr)]">
+                  <span className="text-[13px] text-[#303030]">
                     Package when shipped alone
                   </span>
-                  <select
-                    className="zg-select"
+                  <Select
                     value={packageOption}
                     onChange={(e) => setPackageOption(e.target.value)}
                     aria-label="Package when shipped alone"
@@ -1075,64 +927,56 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
                     <option value="Eeras Ritual Mailer - 24 × 18 × 8 cm">
                       Eeras Ritual Mailer - 24 × 18 × 8 cm
                     </option>
-                  </select>
+                  </Select>
                 </div>
 
-                <div className="zg-shipping-row">
-                  <span style={{ fontSize: "13px", color: "#303030" }}>
+                <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[165px_minmax(0,1fr)]">
+                  <span className="text-[13px] text-[#303030]">
                     Packed product size
                   </span>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 72px", gap: "6px" }}>
-                    <input
+                  <div className="grid grid-cols-[1fr_1fr_1fr_72px] gap-1.5">
+                    <Input
                       type="text"
-                      className="zg-input"
                       value={dimL}
                       onChange={(e) => setDimL(e.target.value)}
                       placeholder="L 0.0"
                       aria-label="Length (L)"
                     />
-                    <input
+                    <Input
                       type="text"
-                      className="zg-input"
                       value={dimW}
                       onChange={(e) => setDimW(e.target.value)}
                       placeholder="W 0.0"
                       aria-label="Width (W)"
                     />
-                    <input
+                    <Input
                       type="text"
-                      className="zg-input"
                       value={dimH}
                       onChange={(e) => setDimH(e.target.value)}
                       placeholder="H 0.0"
                       aria-label="Height (H)"
                     />
-                    <select
-                      className="zg-select"
+                    <Select
                       value={dimUnit}
                       onChange={(e) => setDimUnit(e.target.value)}
                       aria-label="Dimension unit"
                     >
                       <option value="cm">cm</option>
                       <option value="in">in</option>
-                    </select>
+                    </Select>
                   </div>
                 </div>
 
-                <div className="zg-shipping-row">
-                  <span style={{ fontSize: "13px", color: "#303030" }}>
-                    Weight
-                  </span>
-                  <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 72px", gap: "6px" }}>
-                    <input
+                <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[165px_minmax(0,1fr)]">
+                  <span className="text-[13px] text-[#303030]">Weight</span>
+                  <div className="grid grid-cols-[minmax(0,1fr)_72px] gap-1.5">
+                    <Input
                       type="text"
-                      className="zg-input"
                       value={weight}
                       onChange={(e) => setWeight(e.target.value)}
                       aria-label="Weight"
                     />
-                    <select
-                      className="zg-select"
+                    <Select
                       value={weightUnit}
                       onChange={(e) => setWeightUnit(e.target.value)}
                       aria-label="Weight unit"
@@ -1141,74 +985,73 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
                       <option value="g">g</option>
                       <option value="lb">lb</option>
                       <option value="oz">oz</option>
-                    </select>
+                    </Select>
                   </div>
                 </div>
               </div>
             ) : (
-              <p className="zg-helper-text" style={{ margin: 0 }}>
+              <p className="m-0 text-xs text-[#616161]">
                 Customers won&apos;t enter shipping details at checkout.
               </p>
             )}
 
             {showCountry || showHsCode ? (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "12px", marginTop: "12px" }}>
+              <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
                 {showCountry ? (
-                  <div>
-                    <label htmlFor="origin-country" className="zg-field-label">
-                      Country/Region of origin
-                    </label>
-                    <input
+                  <Field
+                    label="Country/Region of origin"
+                    htmlFor="origin-country"
+                  >
+                    <Input
                       id="origin-country"
                       type="text"
-                      className="zg-input"
                       value={originCountry}
                       onChange={(e) => setOriginCountry(e.target.value)}
                     />
-                  </div>
+                  </Field>
                 ) : null}
                 {showHsCode ? (
-                  <div>
-                    <label htmlFor="hs-code" className="zg-field-label">
-                      Harmonized System (HS) code
-                    </label>
-                    <input
+                  <Field
+                    label="Harmonized System (HS) code"
+                    htmlFor="hs-code"
+                  >
+                    <Input
                       id="hs-code"
                       type="text"
-                      className="zg-input"
                       value={hsCode}
                       onChange={(e) => setHsCode(e.target.value)}
                       placeholder="3304.99"
                     />
-                  </div>
+                  </Field>
                 ) : null}
               </div>
             ) : null}
 
-            <div className="zg-pill-toggle-row">
-              <button
-                type="button"
-                className={`zg-pill-toggle${showCountry ? " is-active" : ""}`}
+            <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-black/8 pt-2.5">
+              <Button
+                variant={showCountry ? "primary" : "subtle"}
+                size="sm"
                 onClick={() => setShowCountry((prev) => !prev)}
               >
                 Country of origin
-              </button>
-              <button
-                type="button"
-                className={`zg-pill-toggle${showHsCode ? " is-active" : ""}`}
+              </Button>
+              <Button
+                variant={showHsCode ? "primary" : "subtle"}
+                size="sm"
                 onClick={() => setShowHsCode((prev) => !prev)}
               >
                 HS Code
-              </button>
+              </Button>
             </div>
-          </section>
+          </Card>
 
-          {/* 5. Variants card */}
           <VariantsSection
             options={productOptions}
             variants={productVariants}
             basePrice={parseFloat(price) || 0}
-            baseSku={sku || title.trim().toUpperCase().replace(/[^A-Z0-9]+/g, "-")}
+            baseSku={
+              sku || title.trim().toUpperCase().replace(/[^A-Z0-9]+/g, "-")
+            }
             baseInventory={parseInt(quantity, 10) || 0}
             onChange={(nextOptions, nextVariants) => {
               setProductOptions(nextOptions);
@@ -1216,122 +1059,101 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
             }}
           />
 
-          {/* 6. Product metafields card */}
-          <section className="zg-card" aria-label="Product metafields">
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
-              <h2 style={{ margin: 0, fontSize: "14px", fontWeight: 600 }}>
-                Product metafields
-              </h2>
-              <button type="button" className="zg-btn zg-btn--subtle" style={{ height: "26px", fontSize: "12px" }}>
+          <Card
+            title="Product metafields"
+            actions={
+              <Button variant="subtle" size="sm">
                 Add definition
-              </button>
-            </div>
-            <div style={{ padding: "10px 12px", borderRadius: "10px", border: "1px solid rgba(0,0,0,0.08)", color: "#616161", fontSize: "12.5px" }}>
+              </Button>
+            }
+            aria-label="Product metafields"
+          >
+            <div className="rounded-lg border border-black/8 px-3 py-2.5 text-[12.5px] text-[#616161]">
               No metafields pinned
             </div>
-          </section>
+          </Card>
 
-          {/* 7. Search engine listing card */}
-          <section className="zg-card" aria-label="Search engine listing">
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
-              <h2 style={{ margin: 0, fontSize: "14px", fontWeight: 600 }}>
-                Search engine listing
-              </h2>
-              <button
-                type="button"
-                className="zg-btn zg-btn--subtle"
-                style={{ height: "26px", fontSize: "12px" }}
+          <Card
+            title="Search engine listing"
+            actions={
+              <Button
+                variant="subtle"
+                size="sm"
                 onClick={() => setEditingSeo((prev) => !prev)}
               >
                 {editingSeo ? "Done" : "Edit"}
-              </button>
-            </div>
-            <p className="zg-helper-text" style={{ margin: 0 }}>
+              </Button>
+            }
+            aria-label="Search engine listing"
+          >
+            <p className="m-0 text-xs text-[#616161]">
               {title.trim()
                 ? `${seoTitle || title} · https://eeras.com/product/${seoHandle || title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`
                 : "Add a title and description to see how this product might appear in a search engine listing"}
             </p>
             {editingSeo ? (
-              <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "12px" }}>
-                <div>
-                  <label className="zg-field-label">Page title</label>
-                  <input
+              <div className="mt-3 flex flex-col gap-2.5">
+                <Field label="Page title">
+                  <Input
                     type="text"
-                    className="zg-input"
                     value={seoTitle}
                     onChange={(e) => setSeoTitle(e.target.value)}
                     placeholder={title || "Product page title"}
                   />
-                </div>
-                <div>
-                  <label className="zg-field-label">Meta description</label>
-                  <input
+                </Field>
+                <Field label="Meta description">
+                  <Input
                     type="text"
-                    className="zg-input"
                     value={seoDescription}
                     onChange={(e) => setSeoDescription(e.target.value)}
                     placeholder={description || "SEO summary..."}
                   />
-                </div>
-                <div>
-                  <label className="zg-field-label">URL handle</label>
-                  <input
+                </Field>
+                <Field label="URL handle">
+                  <Input
                     type="text"
-                    className="zg-input"
                     value={seoHandle}
                     onChange={(e) => setSeoHandle(e.target.value)}
                     placeholder="glow-nila-body-cream"
                   />
-                </div>
+                </Field>
               </div>
             ) : null}
-          </section>
+          </Card>
         </div>
 
-        {/* Right Rail (complementary) */}
-        <aside className="zg-product-form-col" aria-label="Product organization and publishing">
-          {/* Status */}
-          <section className="zg-card">
-            <label htmlFor="product-status" className="zg-field-label">
-              Status
-            </label>
-            <select
-              id="product-status"
-              className="zg-select"
-              value={status}
-              onChange={(e) => setStatus(e.target.value as "Active" | "Draft")}
-            >
-              <option value="Active">Active</option>
-              <option value="Draft">Draft</option>
-            </select>
-          </section>
+        <aside
+          className="flex flex-col gap-4"
+          aria-label="Product organization and publishing"
+        >
+          <Card>
+            <Field label="Status" htmlFor="product-status">
+              <Select
+                id="product-status"
+                value={status}
+                onChange={(e) =>
+                  setStatus(e.target.value as "Active" | "Draft")
+                }
+              >
+                <option value="Active">Active</option>
+                <option value="Draft">Draft</option>
+              </Select>
+            </Field>
+          </Card>
 
-          {/* Publishing */}
-          <section className="zg-card">
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
-              <h2 style={{ margin: 0, fontSize: "13px", fontWeight: 600 }}>
-                Publishing
-              </h2>
-              <span style={{ fontSize: "12px", color: "#616161" }}>Manage</span>
-            </div>
-            <div style={{ fontSize: "12.5px", color: "#303030" }}>
+          <Card
+            title="Publishing"
+            actions={<span className="text-xs text-[#616161]">Manage</span>}
+          >
+            <div className="text-[12.5px] text-[#303030]">
               All channels (Online Store)
             </div>
-          </section>
+          </Card>
 
-          {/* Product organization */}
-          <section className="zg-card" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-            <h2 style={{ margin: 0, fontSize: "13px", fontWeight: 600 }}>
-              Product organization
-            </h2>
-
-            <div>
-              <label htmlFor="org-type" className="zg-field-label">
-                Type
-              </label>
-              <select
+          <Card title="Product organization" className="space-y-3">
+            <Field label="Type" htmlFor="org-type">
+              <Select
                 id="org-type"
-                className="zg-select"
                 value={productType}
                 onChange={(e) => setProductType(e.target.value)}
               >
@@ -1340,231 +1162,67 @@ export function ProductForm({ mode, skuParam }: ProductFormProps) {
                 <option value="Body Scrub">Body Scrub</option>
                 <option value="Beauty Powder">Beauty Powder</option>
                 <option value="Gift Bag">Gift Bag</option>
-              </select>
-            </div>
+              </Select>
+            </Field>
 
-            <div>
-              <label htmlFor="org-vendor" className="zg-field-label">
-                Vendor
-              </label>
-              <input
+            <Field label="Vendor" htmlFor="org-vendor">
+              <Input
                 id="org-vendor"
                 type="text"
-                className="zg-input"
                 value={vendor}
                 onChange={(e) => setVendor(e.target.value)}
               />
-            </div>
+            </Field>
 
-            <div ref={collectionPickerRef} style={{ position: "relative" }}>
-              <span className="zg-field-label">Collections</span>
-              <div
-                style={{
-                  border: "1px solid rgba(0,0,0,0.16)",
-                  borderRadius: "9px",
-                  padding: "6px 8px",
-                  background: "#ffffff",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "6px",
-                }}
-              >
-                {selectedCollectionSlugs.length > 0 ? (
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "5px" }}>
-                    {selectedCollectionSlugs.map((colSlug) => {
-                      const col = availableCollections.find(
-                        (c) => c.slug === colSlug
-                      );
-                      return (
-                        <span
-                          key={colSlug}
-                          className="zg-pill-toggle is-active"
-                          style={{ padding: "2px 8px", fontSize: "12px" }}
-                        >
-                          {col?.title || colSlug}
-                          <button
-                            type="button"
-                            aria-label={`Remove ${col?.title || colSlug}`}
-                            onClick={() =>
-                              setSelectedCollectionSlugs((prev) =>
-                                prev.filter((s) => s !== colSlug)
-                              )
-                            }
-                            style={{
-                              border: 0,
-                              background: "transparent",
-                              cursor: "pointer",
-                              padding: "0 0 0 3px",
-                              fontSize: "13px",
-                              lineHeight: 1,
-                            }}
-                          >
-                            ×
-                          </button>
-                        </span>
-                      );
-                    })}
-                  </div>
-                ) : null}
+            <Field label="Collections">
+              <SearchablePicklist
+                items={availableCollections.map((c) => ({
+                  value: c.slug,
+                  label: c.title,
+                  meta: String(c.productSlugs?.length ?? 0),
+                }))}
+                selectedValues={selectedCollectionSlugs}
+                onChange={setSelectedCollectionSlugs}
+                multiple
+                placeholder="Select collections..."
+                searchPlaceholder="Search collections..."
+                emptyText="No matching collections"
+              />
+            </Field>
 
-                <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                  <SearchIcon size={13} />
-                  <input
-                    type="text"
-                    value={collectionSearch}
-                    onFocus={() => setCollectionDropdownOpen(true)}
-                    onChange={(e) => {
-                      setCollectionSearch(e.target.value);
-                      setCollectionDropdownOpen(true);
-                    }}
-                    placeholder="Search collections..."
-                    aria-label="Search collections"
-                    style={{
-                      border: 0,
-                      outline: "none",
-                      width: "100%",
-                      font: "inherit",
-                      fontSize: "12.5px",
-                      background: "transparent",
-                    }}
-                  />
-                </div>
-              </div>
-
-              {collectionDropdownOpen ? (
-                <div
-                  role="listbox"
-                  aria-label="Available collections"
-                  style={{
-                    position: "absolute",
-                    left: 0,
-                    right: 0,
-                    top: "100%",
-                    marginTop: "4px",
-                    background: "#ffffff",
-                    borderRadius: "12px",
-                    boxShadow: "0 12px 28px rgba(0,0,0,0.14), 0 0 0 1px rgba(0,0,0,0.08)",
-                    maxHeight: "220px",
-                    overflowY: "auto",
-                    padding: "6px",
-                    zIndex: 40,
-                  }}
+            <Field label="Tags">
+              {!addingTag ? (
+                <Button
+                  variant="subtle"
+                  size="sm"
+                  onClick={() => setAddingTag(true)}
+                  className="w-fit"
                 >
-                  {availableCollections
-                    .filter((c) => {
-                      const q = collectionSearch.trim().toLowerCase();
-                      return (
-                        !q ||
-                        c.title.toLowerCase().includes(q) ||
-                        c.slug.toLowerCase().includes(q)
-                      );
-                    })
-                    .map((col) => {
-                      const isSelected = selectedCollectionSlugs.includes(
-                        col.slug
-                      );
-                      return (
-                        <button
-                          key={col.slug}
-                          type="button"
-                          role="option"
-                          aria-selected={isSelected}
-                          onClick={() => {
-                            setSelectedCollectionSlugs((prev) =>
-                              isSelected
-                                ? prev.filter((s) => s !== col.slug)
-                                : [...prev, col.slug]
-                            );
-                          }}
-                          style={{
-                            width: "100%",
-                            textAlign: "left",
-                            border: 0,
-                            background: isSelected ? "#f3f4f6" : "transparent",
-                            borderRadius: "8px",
-                            padding: "7px 9px",
-                            cursor: "pointer",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            gap: "8px",
-                            font: "inherit",
-                            fontSize: "12.5px",
-                          }}
-                        >
-                          <span style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontWeight: isSelected ? 600 : 400 }}>
-                            <span>{isSelected ? "☑" : "☐"}</span>
-                            <span>{col.title}</span>
-                          </span>
-                          <span style={{ fontSize: "11px", color: "#616161" }}>
-                            {col.productSlugs?.length ?? 0}
-                          </span>
-                        </button>
-                      );
-                    })}
+                  ⊕ Add tags
+                </Button>
+              ) : (
+                <Input
+                  type="text"
+                  value={tagsInput}
+                  onChange={(e) => setTagsInput(e.target.value)}
+                  placeholder="moroccan-nila, uae"
+                />
+              )}
+            </Field>
+          </Card>
 
-                  {availableCollections.filter((c) => {
-                    const q = collectionSearch.trim().toLowerCase();
-                    return (
-                      !q ||
-                      c.title.toLowerCase().includes(q) ||
-                      c.slug.toLowerCase().includes(q)
-                    );
-                  }).length === 0 ? (
-                    <div style={{ padding: "8px 10px", fontSize: "12px", color: "#616161", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <span>No matching collections</span>
-                      <Link
-                        href="/admin/products/collections/new"
-                        style={{ color: "#101010", fontWeight: 500 }}
-                      >
-                        + Create
-                      </Link>
-                    </div>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
-
-            <div>
-              <span className="zg-field-label">Tags</span>
-              <div style={{ border: "1px solid rgba(0,0,0,0.14)", borderRadius: "9px", padding: "6px 8px" }}>
-                {!addingTag ? (
-                  <button
-                    type="button"
-                    className="zg-pill-toggle"
-                    onClick={() => setAddingTag(true)}
-                  >
-                    ⊕ Add tags
-                  </button>
-                ) : (
-                  <input
-                    type="text"
-                    className="zg-input"
-                    value={tagsInput}
-                    onChange={(e) => setTagsInput(e.target.value)}
-                    placeholder="moroccan-nila, uae"
-                    style={{ height: "26px" }}
-                  />
-                )}
-              </div>
-            </div>
-          </section>
-
-          {/* Theme template */}
-          <section className="zg-card">
-            <label htmlFor="theme-template" className="zg-field-label">
-              Theme template
-            </label>
-            <select
-              id="theme-template"
-              className="zg-select"
-              value={themeTemplate}
-              onChange={(e) => setThemeTemplate(e.target.value)}
-            >
-              <option value="Default product">Default product</option>
-              <option value="Ritual bundle">Ritual bundle</option>
-            </select>
-          </section>
+          <Card>
+            <Field label="Theme template" htmlFor="theme-template">
+              <Select
+                id="theme-template"
+                value={themeTemplate}
+                onChange={(e) => setThemeTemplate(e.target.value)}
+              >
+                <option value="Default product">Default product</option>
+                <option value="Ritual bundle">Ritual bundle</option>
+              </Select>
+            </Field>
+          </Card>
         </aside>
       </div>
 

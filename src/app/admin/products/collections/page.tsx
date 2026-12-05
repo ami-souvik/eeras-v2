@@ -2,7 +2,24 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ProductsIcon, SearchIcon } from "@/components/admin/AdminIcons";
+import {
+  buttonClasses,
+  Checkbox,
+  Input,
+  PageLayout,
+  ProductsIcon,
+  SearchIcon,
+  Table,
+  TableBody,
+  TableCard,
+  TableCell,
+  TableEmpty,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableTab,
+  TableToolbar,
+} from "@polaris-frame/ui";
 import { ADMIN_COLLECTIONS_STORAGE_KEY } from "@/components/admin/CollectionForm";
 import {
   INITIAL_ADMIN_COLLECTIONS,
@@ -61,130 +78,99 @@ export default function AdminCollectionsPage() {
   });
 
   return (
-    <div>
-      <div className="zg-admin-page-header">
-        <div className="zg-admin-page-title-wrap">
-          <ProductsIcon size={18} />
-          <h1 className="zg-admin-page-title">Collections</h1>
-        </div>
-
+    <PageLayout
+      icon={<ProductsIcon size={18} />}
+      title="Collections"
+      actions={
         <Link
           href="/admin/products/collections/new"
-          className="zg-btn zg-btn--primary"
+          className={buttonClasses({ variant: "primary" })}
         >
           Add collection
         </Link>
-      </div>
-
-      <div className="zg-table-card">
-        <div className="zg-table-toolbar">
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", flex: 1 }}>
-            <span className="zg-tab-pill is-active">All ⌄</span>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", flex: 1, maxWidth: "360px" }}>
-              <SearchIcon size={14} />
-              <input
+      }
+    >
+      <TableCard>
+        <TableToolbar>
+          <div className="flex flex-1 flex-wrap items-center gap-2.5">
+            <TableTab active>All ⌄</TableTab>
+            <div className="w-full max-w-[360px] flex-1">
+              <Input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search and filter"
-                style={{
-                  border: 0,
-                  outline: "none",
-                  background: "transparent",
-                  font: "inherit",
-                  width: "100%",
-                }}
                 aria-label="Search and filter collections"
+                prefix={<SearchIcon size={14} />}
               />
             </div>
           </div>
-        </div>
+        </TableToolbar>
 
-        <div className="zg-table-scroll">
-          <table className="zg-table">
-            <thead>
-              <tr>
-                <th style={{ width: "36px" }}>
-                  <input type="checkbox" aria-label="Select all collections" />
-                </th>
-                <th style={{ width: "52px" }}></th>
-                <th>Title</th>
-                <th style={{ textAlign: "right" }}>Products</th>
-                <th>Conditions</th>
-                <th style={{ textAlign: "right" }}>Sales channels</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((col) => (
-                <tr key={col.slug}>
-                  <td>
-                    <input
-                      type="checkbox"
-                      aria-label={`Select ${col.title}`}
-                    />
-                  </td>
-                  <td>
-                    <div
-                      style={{
-                        width: "36px",
-                        height: "36px",
-                        borderRadius: "8px",
-                        background: "#f4f4f5",
-                        border: "1px solid rgba(0,0,0,0.06)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        overflow: "hidden",
-                      }}
-                    >
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="w-9">
+                <Checkbox aria-label="Select all collections" />
+              </TableHead>
+              <TableHead className="w-[52px]" />
+              <TableHead>Title</TableHead>
+              <TableHead align="right">Products</TableHead>
+              <TableHead>Conditions</TableHead>
+              <TableHead align="right">Sales channels</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filtered.length === 0 ? (
+              <TableEmpty colSpan={6} title="No matching collections" />
+            ) : (
+              filtered.map((col) => (
+                <TableRow key={col.slug}>
+                  <TableCell>
+                    <Checkbox aria-label={`Select ${col.title}`} />
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg border border-black/8 bg-[#f4f4f5]">
                       {col.image ? (
                         <img
                           src={col.image}
                           alt={col.title}
-                          style={{
-                            width: "100%",
-                            height: "100%",
-                            objectFit: "cover",
-                          }}
+                          className="h-full w-full object-cover"
                         />
                       ) : (
-                        <span style={{ color: "#9e9e9e", fontSize: "13px" }}>
-                          🖼
-                        </span>
+                        <span className="text-[13px] text-[#9e9e9e]">🖼</span>
                       )}
                     </div>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <Link
                       href={`/admin/products/collections/${encodeURIComponent(
                         col.slug
                       )}`}
-                      style={{
-                        fontWeight: 500,
-                        color: "#101010",
-                        textDecoration: "none",
-                      }}
+                      className="font-medium text-[#101010] no-underline hover:underline"
                     >
                       {col.title}
                     </Link>
-                  </td>
-                  <td style={{ textAlign: "right" }}>
+                  </TableCell>
+                  <TableCell align="right" numeric>
                     {col.productSlugs?.length ?? 0}
-                  </td>
-                  <td style={{ color: "#616161" }}>
+                  </TableCell>
+                  <TableCell muted>
                     {col.conditions && col.conditions.length > 0
                       ? col.conditions
                           .map((c) => `${c.field} ${c.operator} ${c.value}`)
                           .join(", ")
                       : ""}
-                  </td>
-                  <td style={{ textAlign: "right" }}>{col.salesChannels}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+                  </TableCell>
+                  <TableCell align="right" numeric>
+                    {col.salesChannels}
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </TableCard>
+    </PageLayout>
   );
 }

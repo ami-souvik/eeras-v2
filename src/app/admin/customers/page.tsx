@@ -1,7 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import { CustomersIcon } from "@/components/admin/AdminIcons";
+import {
+  Badge,
+  Card,
+  CustomersIcon,
+  Input,
+  PageLayout,
+  SearchIcon,
+  StatusPill,
+  Table,
+  TableBody,
+  TableCard,
+  TableCell,
+  TableEmpty,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableTab,
+  TableToolbar,
+} from "@polaris-frame/ui";
 import {
   AdminCustomer,
   INITIAL_ADMIN_CUSTOMERS,
@@ -25,81 +43,75 @@ export default function AdminCustomersPage() {
   });
 
   return (
-    <div>
-      <div className="zg-admin-page-header">
-        <div className="zg-admin-page-title-wrap">
-          <CustomersIcon size={18} />
-          <h1 className="zg-admin-page-title">Customers</h1>
-        </div>
-        <div className="zg-admin-actions-row">
-          <span className="zg-status-pill">{customers.length} UAE customers</span>
-        </div>
-      </div>
-
-      <div className="zg-card" style={{ marginBottom: "14px", padding: "12px 14px" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" }}>
-          <span style={{ color: "#616161", fontSize: "12.5px" }}>
-            Segment filter
-          </span>
-          <div className="zg-tab-row">
+    <PageLayout
+      icon={<CustomersIcon size={18} />}
+      title="Customers"
+      actions={<StatusPill>{customers.length} UAE customers</StatusPill>}
+    >
+      <Card className="px-3.5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <span className="text-[12.5px] text-[#616161]">Segment filter</span>
+          <div className="flex flex-wrap items-center gap-1.5">
             {["All", "VIP", "Repeat buyers", "New subscribers"].map((seg) => (
-              <button
+              <TableTab
                 key={seg}
-                type="button"
-                className={`zg-tab-pill${segmentFilter === seg ? " is-active" : ""}`}
+                active={segmentFilter === seg}
                 onClick={() => setSegmentFilter(seg)}
               >
                 {seg}
-              </button>
+              </TableTab>
             ))}
           </div>
         </div>
-      </div>
+      </Card>
 
-      <div className="zg-table-card">
-        <div className="zg-table-toolbar">
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search customers by name, email, or emirate..."
-            className="zg-filter-input"
-            style={{ width: "100%", maxWidth: "360px" }}
-            aria-label="Search customers"
-          />
-        </div>
+      <TableCard>
+        <TableToolbar>
+          <div className="w-full max-w-[360px]">
+            <Input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search customers by name, email, or emirate..."
+              aria-label="Search customers"
+              prefix={<SearchIcon size={14} />}
+            />
+          </div>
+        </TableToolbar>
 
-        <div className="zg-table-scroll">
-          <table className="zg-table">
-            <thead>
-              <tr>
-                <th>Customer name</th>
-                <th>Email</th>
-                <th>Location</th>
-                <th>Segment</th>
-                <th>Orders</th>
-                <th>Amount spent</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((customer) => (
-                <tr key={customer.id}>
-                  <td style={{ fontWeight: 500 }}>{customer.name}</td>
-                  <td style={{ color: "#616161" }}>{customer.email}</td>
-                  <td>{customer.location}</td>
-                  <td>
-                    <span className="zg-badge zg-badge--neutral">
-                      {customer.segment}
-                    </span>
-                  </td>
-                  <td>{customer.ordersCount} orders</td>
-                  <td style={{ fontWeight: 500 }}>AED {customer.totalSpentAed}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead>Customer name</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead>Location</TableHead>
+              <TableHead>Segment</TableHead>
+              <TableHead>Orders</TableHead>
+              <TableHead align="right">Amount spent</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filtered.length === 0 ? (
+              <TableEmpty colSpan={6} title="No matching customers" />
+            ) : (
+              filtered.map((customer) => (
+                <TableRow key={customer.id}>
+                  <TableCell className="font-medium">{customer.name}</TableCell>
+                  <TableCell muted>{customer.email}</TableCell>
+                  <TableCell>{customer.location}</TableCell>
+                  <TableCell>
+                    <Badge tone="neutral">{customer.segment}</Badge>
+                  </TableCell>
+                  <TableCell numeric>{customer.ordersCount} orders</TableCell>
+                  <TableCell align="right" numeric className="font-medium">
+                    AED {customer.totalSpentAed}
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </TableCard>
+    </PageLayout>
   );
 }

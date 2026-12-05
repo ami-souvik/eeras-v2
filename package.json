@@ -2,16 +2,11 @@
   "name": "eeras-storefront",
   "version": "0.1.0",
   "private": true,
-  "workspaces": [
-    "packages/*"
-  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "ui:build": "npm --workspace=@polaris-frame/ui run build",
-    "ui:check": "npm --workspace=@polaris-frame/ui run typecheck",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
     "db:push": "drizzle-kit push",
@@ -19,6 +14,7 @@
     "db:seed": "tsx src/db/seed.ts"
   },
   "dependencies": {
+    "@polaris-frame/ui": "git+https://github.com/ami-souvik/polaris-frame-ui.git",
     "@supabase/supabase-js": "^2.120.0",
     "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.4",

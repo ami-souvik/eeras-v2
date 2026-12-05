@@ -1,12 +1,37 @@
 import Link from "next/link";
-import { ContentIcon } from "@/components/admin/AdminIcons";
+import {
+  Badge,
+  buttonClasses,
+  ContentIcon,
+  KpiCard,
+  KpiGrid,
+  PageLayout,
+  Table,
+  TableBody,
+  TableCard,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableToolbar,
+} from "@polaris-frame/ui";
 import { LEGAL_TABS } from "@/data/zeyraglow/legal";
 import { STORY_FAQS } from "@/data/zeyraglow/ourStory";
 
 const STORE_PAGES = [
   { title: "Homepage", route: "/", type: "Landing page", status: "Active" },
-  { title: "Our Story & FAQ", route: "/our-story", type: "Editorial page", status: "Active" },
-  { title: "Shop Collection", route: "/shop", type: "Collection page", status: "Active" },
+  {
+    title: "Our Story & FAQ",
+    route: "/our-story",
+    type: "Editorial page",
+    status: "Active",
+  },
+  {
+    title: "Shop Collection",
+    route: "/shop",
+    type: "Collection page",
+    status: "Active",
+  },
   ...LEGAL_TABS.map((t) => ({
     title: t.fullLabel,
     route: `/legal?tab=${t.key}`,
@@ -17,74 +42,59 @@ const STORE_PAGES = [
 
 export default function AdminContentPage() {
   return (
-    <div>
-      <div className="zg-admin-page-header">
-        <div className="zg-admin-page-title-wrap">
-          <ContentIcon size={18} />
-          <h1 className="zg-admin-page-title">Content</h1>
-        </div>
-      </div>
+    <PageLayout icon={<ContentIcon size={18} />} title="Content">
+      <KpiGrid columns={4}>
+        <KpiCard
+          label="Available on storefront"
+          value={STORE_PAGES.length}
+        />
+        <KpiCard label="FAQ metaobjects" value={STORY_FAQS.length} />
+        <KpiCard label="Active" value={STORE_PAGES.length} />
+        <KpiCard label="Draft" value={0} />
+      </KpiGrid>
 
-      <div className="zg-kpi-grid">
-        <div className="zg-kpi-card">
-          <span className="zg-kpi-label">Available on storefront</span>
-          <span className="zg-kpi-value">{STORE_PAGES.length}</span>
-        </div>
-        <div className="zg-kpi-card">
-          <span className="zg-kpi-label">FAQ metaobjects</span>
-          <span className="zg-kpi-value">{STORY_FAQS.length}</span>
-        </div>
-        <div className="zg-kpi-card">
-          <span className="zg-kpi-label">Active</span>
-          <span className="zg-kpi-value">{STORE_PAGES.length}</span>
-        </div>
-        <div className="zg-kpi-card">
-          <span className="zg-kpi-label">Draft</span>
-          <span className="zg-kpi-value">0</span>
-        </div>
-      </div>
-
-      <div className="zg-table-card">
-        <div className="zg-table-toolbar">
-          <strong style={{ fontSize: "13.5px" }}>Storefront pages &amp; policies</strong>
-        </div>
-        <div className="zg-table-scroll">
-          <table className="zg-table">
-            <thead>
-              <tr>
-                <th>Title</th>
-                <th>Type</th>
-                <th>Status</th>
-                <th>Route</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {STORE_PAGES.map((page) => (
-                <tr key={page.route}>
-                  <td style={{ fontWeight: 500 }}>{page.title}</td>
-                  <td style={{ color: "#616161" }}>{page.type}</td>
-                  <td>
-                    <span className="zg-badge zg-badge--success">{page.status}</span>
-                  </td>
-                  <td>
-                    <code>{page.route}</code>
-                  </td>
-                  <td>
-                    <Link
-                      href={page.route}
-                      className="zg-btn zg-btn--secondary"
-                      style={{ height: "26px", fontSize: "12px" }}
-                    >
-                      Open
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+      <TableCard>
+        <TableToolbar>
+          <strong className="text-[13.5px] font-semibold text-[#101010]">
+            Storefront pages &amp; policies
+          </strong>
+        </TableToolbar>
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead>Title</TableHead>
+              <TableHead>Type</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Route</TableHead>
+              <TableHead align="right" />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {STORE_PAGES.map((page) => (
+              <TableRow key={page.route}>
+                <TableCell className="font-medium">{page.title}</TableCell>
+                <TableCell muted>{page.type}</TableCell>
+                <TableCell>
+                  <Badge tone="success">{page.status}</Badge>
+                </TableCell>
+                <TableCell>
+                  <code className="rounded bg-[#f2f2f2] px-1.5 py-0.5 text-xs text-[#303030]">
+                    {page.route}
+                  </code>
+                </TableCell>
+                <TableCell align="right">
+                  <Link
+                    href={page.route}
+                    className={buttonClasses({ variant: "secondary", size: "sm" })}
+                  >
+                    Open
+                  </Link>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableCard>
+    </PageLayout>
   );
 }

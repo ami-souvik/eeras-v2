@@ -1,4 +1,15 @@
-import { MarketsIcon } from "@/components/admin/AdminIcons";
+import {
+  Badge,
+  MarketsIcon,
+  PageLayout,
+  Table,
+  TableBody,
+  TableCard,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@polaris-frame/ui";
 
 const MARKETS = [
   {
@@ -19,50 +30,35 @@ const MARKETS = [
 
 export default function AdminMarketsPage() {
   return (
-    <div>
-      <div className="zg-admin-page-header">
-        <div className="zg-admin-page-title-wrap">
-          <MarketsIcon size={18} />
-          <h1 className="zg-admin-page-title">Markets</h1>
-        </div>
-      </div>
-
-      <div className="zg-table-card">
-        <div className="zg-table-scroll">
-          <table className="zg-table">
-            <thead>
-              <tr>
-                <th>Market</th>
-                <th>Status</th>
-                <th>Currency</th>
-                <th>Shipping rule</th>
-                <th>Regions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {MARKETS.map((m) => (
-                <tr key={m.name}>
-                  <td style={{ fontWeight: 600 }}>{m.name}</td>
-                  <td>
-                    <span
-                      className={`zg-badge ${
-                        m.status === "Active"
-                          ? "zg-badge--success"
-                          : "zg-badge--neutral"
-                      }`}
-                    >
-                      {m.status}
-                    </span>
-                  </td>
-                  <td>{m.currency}</td>
-                  <td>{m.shipping}</td>
-                  <td style={{ color: "#616161" }}>{m.regions}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+    <PageLayout icon={<MarketsIcon size={18} />} title="Markets">
+      <TableCard>
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead>Market</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Currency</TableHead>
+              <TableHead>Shipping rule</TableHead>
+              <TableHead>Regions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {MARKETS.map((m) => (
+              <TableRow key={m.name}>
+                <TableCell className="font-semibold">{m.name}</TableCell>
+                <TableCell>
+                  <Badge tone={m.status === "Active" ? "success" : "neutral"}>
+                    {m.status}
+                  </Badge>
+                </TableCell>
+                <TableCell>{m.currency}</TableCell>
+                <TableCell>{m.shipping}</TableCell>
+                <TableCell muted>{m.regions}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableCard>
+    </PageLayout>
   );
 }

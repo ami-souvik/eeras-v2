@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2017",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -19,12 +23,18 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"],
-      "@polaris-frame/ui": ["./packages/polaris-frame-ui/src/index.ts"],
-      "@polaris-frame/ui/commerce": ["./packages/polaris-frame-ui/src/commerce/index.ts"],
-      "@polaris-frame/ui/styles.css": ["./packages/polaris-frame-ui/src/styles/admin.css"]
+      "@/*": [
+        "./src/*"
+      ]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules"]
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
 }
